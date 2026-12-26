@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
   <!-- Core CSS -->
   <link rel="stylesheet" href="css/style.css">
@@ -22,7 +22,7 @@
     .print-header { display: none; }
     @media print {
       body { background: white; color: black; }
-      .sidebar, .top-header, .mobile-bottom-nav, .no-print, .btn, .filter-grid, .card-actions { display: none !important; }
+      .sidebar, .topbar, .mobile-bottom-nav, .no-print, .btn, .filter-grid, .card-actions { display: none !important; }
       .main-wrapper { margin-right: 0 !important; width: 100% !important; }
       .page-content { padding: 0 !important; }
       .card { border: none !important; box-shadow: none !important; }
@@ -30,86 +30,181 @@
       .data-table { font-size: 8.5pt !important; width: 100% !important; border-collapse: collapse; }
       .data-table th, .data-table td { border: 1px solid #333 !important; padding: 4px !important; text-align: center !important; }
       .badge { border: none !important; font-weight: bold !important; }
+      body.printing-custom-report .weekly-matrix-section,
+      body.printing-custom-report .custom-student-export-card,
+      body.printing-custom-report .weekly-kpis-section,
+      body.printing-custom-report .weekly-banner-card {
+        display: none !important;
+      }
+      body.printing-custom-report .custom-stage-report-card {
+        display: block !important;
+      }
     }
     .custom-student-export-card {
       background: linear-gradient(135deg, #f8fafc 0%, #ede9fe 100%);
       border: 1.5px solid var(--primary-200);
       margin-bottom: 1.5rem;
     }
+    .stage-pill-btn {
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      border: 1.5px solid var(--primary-200);
+      background: white;
+      color: var(--primary-800);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .stage-pill-btn:hover {
+      border-color: var(--primary-500);
+      background: var(--primary-50);
+    }
+    .stage-pill-btn.active {
+      background: linear-gradient(135deg, var(--primary-600), var(--primary-700));
+      color: white;
+      border-color: var(--primary-700);
+      box-shadow: 0 3px 10px rgba(67, 56, 202, 0.25);
+    }
+    .service-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+    .service-chip:hover {
+      border-color: var(--primary-400);
+    }
+    .service-chip:has(input:checked) {
+      border-color: var(--primary-600);
+      background: #eef2ff;
+      color: var(--primary-900);
+      box-shadow: 0 2px 6px rgba(67, 56, 202, 0.14);
+    }
+    .service-chip input[type="checkbox"] {
+      accent-color: var(--primary-600);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+    .stage-section-card {
+      background: #ffffff;
+      border: 1.5px solid var(--primary-200);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .stage-section-header {
+      background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%);
+      border-bottom: 1.5px solid var(--primary-200);
+      padding: 0.85rem 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .matrix-stage-divider-row td {
+      background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%) !important;
+      color: #1e1b4b;
+      font-weight: 800;
+      font-size: 0.95rem;
+      padding: 0.65rem 1rem !important;
+      border-top: 2px solid var(--primary-400) !important;
+      border-bottom: 2px solid var(--primary-300) !important;
+      text-align: right !important;
+    }
+    .stage-controls-grid {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr 1fr auto;
+      gap: 0.85rem;
+      align-items: end;
+    }
+    @media (max-width: 991px) {
+      .stage-controls-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .student-export-grid {
+        grid-template-columns: 1fr !important;
+      }
+    }
+    @media (max-width: 600px) {
+      .stage-controls-grid {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
-<body class="dashboard-body">
+<body>
 
-  <div class="dashboard-container">
-    <!-- Sidebar Navigation -->
+  <div class="app-container">
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <!-- Horizontal Top Navbar -->
     <aside class="sidebar">
       <div class="sidebar-header">
-        <div class="sidebar-logo">
-          <i class="fa-solid fa-church text-gold"></i>
-          <div>
-            <div class="church-name">كنيسة مارمينا العجايبي</div>
-            <div class="church-sub">إعداد خدام • كوم المحرص</div>
-          </div>
+        <div class="brand-logo"><i class="fa-solid fa-church"></i></div>
+        <div class="brand-info">
+          <span class="brand-title">Attendance QR</span>
+          <span class="brand-subtitle">كنيسة مارمينا العجايبي</span>
         </div>
       </div>
 
-      <nav class="sidebar-nav">
-        <div class="nav-section-title">القائمة الرئيسية</div>
-        <a href="dashboard.html" class="nav-link">
-          <i class="fa-solid fa-chart-pie"></i>
-          <span>الرئيسية والإحصائيات</span>
-        </a>
-        <a href="attendance.html" class="nav-link">
-          <i class="fa-solid fa-qrcode"></i>
-          <span>تسجيل الحضور الذكي</span>
-        </a>
-        <a href="students.html" class="nav-link">
-          <i class="fa-solid fa-users"></i>
-          <span>دليل وسجل الطلاب</span>
-        </a>
-        <a href="reports.html" class="nav-link active">
-          <i class="fa-solid fa-file-word"></i>
-          <span>التقارير وتصدير Word</span>
-        </a>
-
-        <div class="nav-section-title">النظام</div>
-        <a href="settings.html" class="nav-link">
-          <i class="fa-solid fa-sliders"></i>
-          <span>المواعيد والإعدادات</span>
-        </a>
+      <nav class="sidebar-menu">
+        <div class="menu-category">القائمة الرئيسية</div>
+        <a href="dashboard.html" class="nav-link"><i class="fa-solid fa-chart-pie"></i><span>لوحة التحكم</span></a>
+        <a href="students.html" class="nav-link"><i class="fa-solid fa-users"></i><span>إدارة الطلاب</span></a>
+        <div class="menu-category">تسجيل الحضور بالـ QR</div>
+        <a href="attendance.html" class="nav-link"><i class="fa-solid fa-qrcode"></i><span>تسجيل الحضور اليومي</span></a>
+        <div class="menu-category">التقارير والإعدادات</div>
+        <a href="reports.html" class="nav-link active"><i class="fa-solid fa-file-word"></i><span>التقارير وتصدير Word</span></a>
+        <a href="settings.html" class="nav-link"><i class="fa-solid fa-sliders"></i><span>المواعيد والإعدادات</span></a>
       </nav>
 
       <div class="sidebar-footer">
         <div class="user-profile">
-          <div class="user-avatar" id="user-avatar">خ</div>
-          <div class="user-info">
-            <span class="user-name" id="user-name">الخادم المسؤول</span>
-            <span class="user-role" id="user-role">مسؤول النظام</span>
+          <div class="user-avatar" id="user-avatar">A</div>
+          <div class="user-details">
+            <span class="user-name" id="user-name">مسؤول النظام</span>
+            <span class="user-role" id="user-role">إعداد خدام</span>
           </div>
         </div>
-        <button class="logout-btn" id="logout-btn" title="تسجيل الخروج">
-          <i class="fa-solid fa-arrow-right-from-bracket"></i>
+        <button class="btn-icon" data-action="logout" id="logout-btn" title="تسجيل الخروج" style="color: var(--danger-600);">
+          <i class="fa-solid fa-right-from-bracket"></i>
         </button>
       </div>
     </aside>
 
     <!-- Main Content Area -->
     <div class="main-wrapper">
-      <!-- Top Header -->
-      <header class="top-header no-print">
-        <div class="header-title">
-          <h1>التقارير الأسبوعية وتصدير Word</h1>
-          <p class="header-subtitle">مصفوفة حضور وغياب جميع الأيام (السبت - الجمعة) وتصدير مستندات Word المنسقة</p>
+      <!-- Sub Topbar -->
+      <header class="topbar no-print">
+        <div class="topbar-left">
+          <button class="mobile-menu-toggle btn-icon" id="mobile-menu-toggle"><i class="fa-solid fa-bars"></i></button>
+          <div>
+            <h2 style="margin: 0; font-size: 1.25rem;">التقارير المخصصة وفصل المراحل وتصدير Word</h2>
+            <p style="margin: 0; font-size: 0.82rem; color: var(--text-muted);">كل مرحلة دراسية لوحدها مع حرية اختيار الخدمات والأيام الدقيقة داخل كل تقرير</p>
+          </div>
         </div>
 
-        <div class="header-actions">
-          <button class="btn btn-primary" id="export-week-word-btn" title="تصدير تقرير الأسبوع المختار إلى ملف Word">
+        <div class="topbar-right flex gap-2" style="flex-wrap: wrap;">
+          <button class="btn btn-primary btn-sm" id="export-week-word-btn" title="تصدير تقرير الأسبوع المختار مفصلاً بالمراحل إلى Word">
             <i class="fa-solid fa-file-word"></i>
             <span>تصدير تقرير الأسبوع (Word)</span>
           </button>
-          <button class="btn btn-gold" id="export-master-word-btn" title="تصدير التقرير الشامل التراكمي لجميع الطلاب">
+          <button class="btn btn-gold btn-sm" id="export-master-word-btn" title="تصدير التقرير الشامل التراكمي مفصلاً بالمراحل">
             <i class="fa-solid fa-file-export"></i>
-            <span>تصدير شامل (Word)</span>
+            <span>تصدير شامل بالمراحل (Word)</span>
           </button>
         </div>
       </header>
@@ -119,69 +214,54 @@
         <div class="print-header">
           <h1 style="color: #1e1b4b; font-size: 20pt; margin: 0 0 4px 0;">كنيسة مارمينا العجايبي بكوم المحرص</h1>
           <h2 style="color: #b45309; font-size: 14pt; margin: 0 0 6px 0;">إعداد خدام</h2>
-          <h3 style="color: #4338ca; font-size: 12pt; margin: 0;" id="print-week-title">تقرير الحضور والغياب الأسبوعي لجميع الأيام</h3>
+          <h3 style="color: #4338ca; font-size: 12pt; margin: 0;" id="print-week-title">تقرير الحضور والغياب المخصص</h3>
         </div>
 
-        <!-- Church Info Banner with Multi-Year Week Selector (2024 -> 2030) -->
-        <div class="card" style="margin-bottom: 1.5rem; background: linear-gradient(135deg, var(--primary-900) 0%, var(--primary-800) 100%); color: white;">
-          <div class="card-body" style="padding: 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-            <div>
-              <div style="font-size: 1.35rem; font-weight: 800; color: #ffffff; display: flex; align-items: center; gap: 0.5rem;">
-                <i class="fa-solid fa-church text-gold"></i>
-                <span>كنيسة مارمينا العجايبي بكوم المحرص</span>
-              </div>
-              <div style="color: var(--accent-gold-400); font-weight: 700; font-size: 1.05rem; margin-top: 2px;">
-                إعداد خدام • سجل الحضور الشامل لجميع أيام الأسبوع (حتى سنة 2030)
-              </div>
-            </div>
-
-            <!-- Multi-Year Week Selector -->
-            <div style="display: flex; align-items: center; gap: 0.75rem; background: rgba(255, 255, 255, 0.1); padding: 0.5rem 0.85rem; border-radius: var(--radius-md);">
-              <label for="week-select" style="font-size: 0.875rem; font-weight: 700; margin-bottom: 0; color: var(--accent-gold-300); white-space: nowrap;">
-                <i class="fa-solid fa-calendar-week"></i> اختر الأسبوع:
-              </label>
-              <select id="week-select" class="form-control" style="background: white; color: var(--primary-900); font-weight: 700; min-width: 250px;">
-                <!-- Populated dynamically across 2024-2030 -->
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <!-- Stage Group Reports Card (المجموعات الأربعة وحساب مرات الحضور الفعلية) -->
-        <div class="card no-print" style="margin-bottom: 1.5rem; border: 1.5px solid var(--primary-300); background: linear-gradient(135deg, #ffffff 0%, #f5f3ff 100%);">
+        <!-- 1. Custom Individual Stage & Granular Services Reports Card -->
+        <div class="card custom-stage-report-card" style="margin-bottom: 1.5rem; border: 1.5px solid var(--primary-300); background: linear-gradient(135deg, #ffffff 0%, #f5f3ff 100%);">
           <div class="card-header" style="border-bottom: 1.5px solid var(--border-light); padding: 1rem 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
-            <div style="display: flex; align-items: center; gap: 0.6rem;">
-              <div style="background: var(--primary-700); color: white; width: 38px; height: 38px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
-                <i class="fa-solid fa-layer-group"></i>
+            <div style="display: flex; align-items: center; gap: 0.65rem;">
+              <div style="background: var(--primary-700); color: white; width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
+                <i class="fa-solid fa-sliders"></i>
               </div>
               <div>
-                <h2 class="card-title" style="margin: 0; font-size: 1.15rem; color: var(--primary-900);">تقارير المراحل الدراسية والخدمات الفعلية</h2>
-                <p style="margin: 2px 0 0 0; font-size: 0.85rem; color: var(--text-muted);">حساب دقيق لمرات حضور كل خدمة وفقاً للفترة الزمنية المحددة (مثال: التسبيحة 10 / 11)</p>
+                <h2 class="card-title" style="margin: 0; font-size: 1.15rem; color: var(--primary-900);">تقارير المراحل المنفصلة وتفاصيل الخدمات المختارة</h2>
+                <p style="margin: 2px 0 0 0; font-size: 0.85rem; color: var(--text-muted);">اختر المرحلة لوحدها وحدد بالضبط ما تريد ظهوره في التقرير (مثل: قداس الأربعاء فقط، أو التسبيحة + قداس الأحد)</p>
               </div>
             </div>
-            <div class="flex gap-2">
-              <button class="btn btn-primary" id="stage-load-btn">
+            <div class="flex gap-2 no-print" style="flex-wrap: wrap;">
+              <button class="btn btn-primary" id="stage-load-btn" type="button">
                 <i class="fa-solid fa-table-list"></i>
                 <span>عرض التقرير</span>
               </button>
-              <button class="btn btn-gold" id="stage-export-word-btn">
+              <button class="btn btn-gold" id="stage-export-word-btn" type="button">
                 <i class="fa-solid fa-file-word"></i>
-                <span>تصدير تقرير المرحلة (Word)</span>
+                <span>تصدير التقرير المخصص (Word)</span>
+              </button>
+              <button class="btn btn-outline" id="stage-print-btn" type="button">
+                <i class="fa-solid fa-print"></i>
+                <span>طباعة</span>
               </button>
             </div>
           </div>
 
           <div class="card-body" style="padding: 1.25rem;">
-            <!-- Controls Grid -->
-            <div style="display: grid; grid-template-columns: 2fr 1.2fr 1.2fr auto; gap: 1rem; align-items: end; margin-bottom: 1rem;" class="stage-controls-grid">
+            <!-- Quick Stage Filter Pills (Every stage separated) -->
+            <div class="no-print" style="margin-bottom: 1rem;">
+              <div style="font-size: 0.82rem; font-weight: 800; color: var(--primary-800); margin-bottom: 0.45rem;">
+                <i class="fa-solid fa-layer-group"></i> اختر المرحلة (كل مرحلة لوحدها):
+              </div>
+              <div id="stage-quick-pills" style="display: flex; flex-wrap: wrap; gap: 0.45rem;">
+                <!-- Populated dynamically with All Separated + each individual stage -->
+              </div>
+            </div>
+
+            <!-- Row 1: Stage Dropdown + Date Period -->
+            <div class="stage-controls-grid no-print" style="margin-bottom: 1rem;">
               <div>
-                <label class="form-label" style="font-weight: 700; color: var(--primary-900);">المرحلة أو المجموعة الدراسية</label>
+                <label class="form-label" style="font-weight: 700; color: var(--primary-900);">المرحلة الدراسية</label>
                 <select id="stage-group-select" class="form-control" style="font-weight: 700;">
-                  <option value="group1">المجموعة الأولى (سنة سادسة + أولى إعدادي + تانية إعدادي)</option>
-                  <option value="group2">المجموعة الثانية (تمهيدي)</option>
-                  <option value="group3">المجموعة الثالثة (أولى ثانوي + تانية ثانوي)</option>
-                  <option value="group4">المجموعة الرابعة (خريجين)</option>
-                  <option value="all">كافة المراحل (شامل)</option>
+                  <!-- Populated dynamically with all individual stages -->
                 </select>
               </div>
 
@@ -195,67 +275,92 @@
                 <input type="date" id="stage-end-date" class="form-control" />
               </div>
 
-              <div style="display: flex; gap: 0.35rem; align-items: center;">
+              <div style="display: flex; gap: 0.35rem; align-items: center; flex-wrap: wrap;">
+                <button type="button" class="btn btn-outline btn-sm" id="btn-quick-this-week" title="الأسبوع الحالي">هذا الأسبوع</button>
                 <button type="button" class="btn btn-outline btn-sm" id="btn-quick-this-month" title="الشهر الحالي">الشهر الحالي</button>
                 <button type="button" class="btn btn-outline btn-sm" id="btn-quick-30-days" title="آخر 30 يوم">آخر 30 يوم</button>
               </div>
             </div>
 
-            <!-- Stage KPI summary row -->
-            <div id="stage-kpi-row" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem; margin-bottom: 1rem;">
+            <!-- Row 2: Custom Service & Day Selector ("عايز التقرير الحاجات اللي تطلع فيه أنا اللي أبقى مختارها") -->
+            <div class="no-print" style="background: white; border: 1.5px solid var(--primary-200); border-radius: 12px; padding: 1rem; margin-bottom: 1rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem;">
+                <div style="font-weight: 800; font-size: 0.92rem; color: var(--primary-900);">
+                  <i class="fa-solid fa-check-double text-primary"></i> اختر الخدمات / الأيام التي تظهر في التقرير فقط:
+                </div>
+                <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+                  <button type="button" class="btn btn-outline btn-sm" id="preset-select-all" style="font-size: 0.78rem;">تحديد الكل</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="preset-clear-all" style="font-size: 0.78rem; color: var(--danger-600);">إلغاء الكل</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="preset-sunday-mass" style="font-size: 0.78rem;">قداس الأحد فقط</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="preset-wednesday-mass" style="font-size: 0.78rem;">قداس الأربعاء فقط</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="preset-friday-mass" style="font-size: 0.78rem;">قداس الجمعة فقط</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="preset-tasbeha-sunday" style="font-size: 0.78rem;">التسبيحة + قداس الأحد</button>
+                </div>
+              </div>
+
+              <div id="stage-services-picker" style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                <!-- Populated dynamically from REPORT_SERVICES (all 11 granular day+service items) -->
+              </div>
+
+              <!-- Row 3: Additional Report Details & Student Filtering -->
+              <div style="display: grid; grid-template-columns: 1.3fr 1.2fr auto auto; gap: 0.85rem; align-items: center; margin-top: 0.9rem; padding-top: 0.85rem; border-top: 1px dashed var(--border-light);" class="stage-controls-grid">
+                <div>
+                  <label class="form-label" style="font-size: 0.8rem; font-weight: 700; margin-bottom: 0.25rem;">تصفية طلاب التقرير حسب الحضور:</label>
+                  <select id="stage-attendance-filter" class="form-control form-control-sm" style="font-weight: 600;">
+                    <option value="all">جميع طلاب المرحلة (الحاضر والغائب)</option>
+                    <option value="attended_any">من حضر خدمة واحدة على الأقل من المختارات</option>
+                    <option value="attended_all">من حضر جميع الخدمات المختارة</option>
+                    <option value="absent_all">الغائبون عن جميع الخدمات المختارة (للافتقاد)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="form-label" style="font-size: 0.8rem; font-weight: 700; margin-bottom: 0.25rem;">بحث طالب داخل المرحلة:</label>
+                  <input type="text" id="stage-student-search" class="form-control form-control-sm" placeholder="اكتب اسم أو كود الطالب...">
+                </div>
+
+                <label style="display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; font-weight: 700; font-size: 0.84rem; color: var(--primary-900); margin-top: 1rem;">
+                  <input type="checkbox" id="stage-show-dates-toggle" style="width: 16px; height: 16px; accent-color: var(--primary-600);">
+                  <span>إظهار تواريخ الحضور</span>
+                </label>
+
+                <label style="display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; font-weight: 700; font-size: 0.84rem; color: var(--primary-900); margin-top: 1rem;">
+                  <input type="checkbox" id="stage-show-totals-toggle" checked style="width: 16px; height: 16px; accent-color: var(--primary-600);">
+                  <span>إظهار الإجمالي والنسبة</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Stage KPI Summary Row -->
+            <div id="stage-kpi-row" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; margin-bottom: 1rem;">
               <div style="background: white; border: 1px solid var(--border-light); border-radius: 8px; padding: 0.65rem 0.85rem; text-align: center;">
-                <span style="font-size: 0.75rem; color: var(--text-muted); display: block;">طلاب المرحلة</span>
+                <span style="font-size: 0.75rem; color: var(--text-muted); display: block;">الطلاب بالتقرير</span>
                 <strong id="stage-kpi-students" style="font-size: 1.15rem; color: var(--primary-800);">0</strong>
               </div>
               <div style="background: white; border: 1px solid var(--border-light); border-radius: 8px; padding: 0.65rem 0.85rem; text-align: center;">
-                <span style="font-size: 0.75rem; color: var(--text-muted); display: block;">الجلسات المجدولة في الفترة</span>
+                <span style="font-size: 0.75rem; color: var(--text-muted); display: block;">الجلسات المجدولة للخدمات المختارة</span>
                 <strong id="stage-kpi-scheduled" style="font-size: 1.15rem; color: var(--accent-gold-700);">0</strong>
               </div>
               <div style="background: white; border: 1px solid var(--border-light); border-radius: 8px; padding: 0.65rem 0.85rem; text-align: center;">
-                <span style="font-size: 0.75rem; color: var(--text-muted); display: block;">إجمالي حضور الطلاب</span>
+                <span style="font-size: 0.75rem; color: var(--text-muted); display: block;">إجمالي مرات الحضور</span>
                 <strong id="stage-kpi-attended" style="font-size: 1.15rem; color: #059669;">0</strong>
               </div>
               <div style="background: white; border: 1px solid var(--border-light); border-radius: 8px; padding: 0.65rem 0.85rem; text-align: center;">
-                <span style="font-size: 0.75rem; color: var(--text-muted); display: block;">نسبة التزام المرحلة</span>
+                <span style="font-size: 0.75rem; color: var(--text-muted); display: block;">نسبة الالتزام</span>
                 <strong id="stage-kpi-rate" style="font-size: 1.15rem; color: var(--primary-600);">0%</strong>
               </div>
             </div>
 
-            <!-- Live Stage Table Container -->
-            <div class="table-responsive" style="max-height: 480px; overflow-y: auto; border: 1px solid var(--border-light); border-radius: 8px; background: white;">
-              <table class="data-table" id="stage-report-table" style="font-size: 0.84rem;">
-                <thead id="stage-table-thead">
-                  <tr>
-                    <th style="width: 3%;">م</th>
-                    <th style="width: 10%;">الكود</th>
-                    <th style="width: 16%;">الاسم</th>
-                    <th style="width: 10%;">المرحلة</th>
-                    <th>صلاة العشية</th>
-                    <th>القداس الإلهي</th>
-                    <th>الماراثون</th>
-                    <th>التسبيحة</th>
-                    <th>محاضرة 1</th>
-                    <th>النوتة الروحية</th>
-                    <th>محاضرة 2</th>
-                    <th>درس الخدمة</th>
-                    <th style="width: 7%;">الإجمالي</th>
-                    <th style="width: 5%;">النسبة</th>
-                    <th style="width: 6%;">مختصر</th>
-                  </tr>
-                </thead>
-                <tbody id="stage-table-tbody">
-                  <tr>
-                    <td colspan="15" style="text-align: center; padding: 2rem; color: var(--text-muted);">
-                      اضغط على "عرض التقرير" لاستعراض مصفوفة حضور المرحلة المحددة
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+            <!-- Live Separated Stage Sections Container -->
+            <div id="stage-sections-container">
+              <div style="text-align: center; padding: 2.5rem; background: white; border-radius: 10px; border: 1px solid var(--border-light); color: var(--text-muted);">
+                جاري تحميل تقارير المراحل...
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- Dedicated Single Student Word Exporter Card -->
+        <!-- 2. Dedicated Single Student Word Exporter Card -->
         <div class="card custom-student-export-card no-print">
           <div class="card-body" style="padding: 1.25rem;">
             <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 0.75rem;">
@@ -265,7 +370,7 @@
                 </div>
                 <div>
                   <h3 style="margin: 0; font-size: 1.1rem; font-weight: 800; color: var(--primary-900);">تصدير تقرير مخصص لطالب مفرد (Word)</h3>
-                  <p style="margin: 2px 0 0 0; font-size: 0.85rem; color: var(--text-muted);">اختر الطالب والفترة الزمنية، ثم قم بتصدير تقرير تفصيلي أو مختصر مباشرة</p>
+                  <p style="margin: 2px 0 0 0; font-size: 0.85rem; color: var(--text-muted);">اختر الطالب والفترة الزمنية والخدمات المحددة فقط لتصدير تقرير تفصيلي أو مختصر</p>
                 </div>
               </div>
             </div>
@@ -287,11 +392,16 @@
                 </select>
               </div>
 
-              <div>
+              <div id="single-week-filter-box">
                 <label class="form-label" style="margin-bottom: 0.35rem; display: block;">الاختيار</label>
                 <select id="single-student-week-filter" class="form-control">
                   <option value="">شامل كافة الأسابيع</option>
                 </select>
+              </div>
+
+              <div id="single-month-filter-box" style="display: none;">
+                <label class="form-label" style="margin-bottom: 0.35rem; display: block;">الشهر</label>
+                <input type="month" id="single-student-month-input" class="form-control" />
               </div>
 
               <button type="button" class="btn btn-primary" id="btn-export-single-student" style="white-space: nowrap;">
@@ -318,23 +428,48 @@
               </div>
             </div>
 
-            <div style="margin-top: 1rem;">
-              <label class="form-label" style="margin-bottom: 0.5rem; display: block;">الأيام المراد تضمينها في التقرير</label>
-              <div id="report-day-picker" style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
-                <label class="badge badge-none" style="cursor: pointer; padding: 0.4rem 0.7rem;"><input type="checkbox" value="saturday" checked /> السبت</label>
-                <label class="badge badge-none" style="cursor: pointer; padding: 0.4rem 0.7rem;"><input type="checkbox" value="sunday" checked /> الأحد</label>
-                <label class="badge badge-none" style="cursor: pointer; padding: 0.4rem 0.7rem;"><input type="checkbox" value="monday" checked /> الإثنين</label>
-                <label class="badge badge-none" style="cursor: pointer; padding: 0.4rem 0.7rem;"><input type="checkbox" value="tuesday" checked /> الثلاثاء</label>
-                <label class="badge badge-none" style="cursor: pointer; padding: 0.4rem 0.7rem;"><input type="checkbox" value="wednesday" checked /> الأربعاء</label>
-                <label class="badge badge-none" style="cursor: pointer; padding: 0.4rem 0.7rem;"><input type="checkbox" value="thursday" checked /> الخميس</label>
-                <label class="badge badge-none" style="cursor: pointer; padding: 0.4rem 0.7rem;"><input type="checkbox" value="friday" checked /> الجمعة</label>
+            <div style="margin-top: 1rem; background: rgba(255,255,255,0.75); padding: 0.85rem; border-radius: 10px; border: 1px solid var(--primary-200);">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem;">
+                <label class="form-label" style="margin: 0; font-weight: 800; color: var(--primary-900);">الخدمات / الأيام المراد تضمينها في تقرير الطالب فقط:</label>
+                <div style="display: flex; gap: 0.35rem;">
+                  <button type="button" class="btn btn-outline btn-sm" id="single-services-all-btn" style="font-size: 0.75rem;">تحديد الكل</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="single-services-none-btn" style="font-size: 0.75rem; color: var(--danger-600);">إلغاء الكل</button>
+                </div>
+              </div>
+              <div id="single-student-services-picker" style="display: flex; flex-wrap: wrap; gap: 0.45rem;">
+                <!-- Populated dynamically with all 11 granular day+service items -->
               </div>
             </div>
           </div>
         </div>
 
+        <!-- 3. Church Info Banner with Multi-Year Week Selector (2024 -> 2030) -->
+        <div class="card weekly-banner-card" style="margin-bottom: 1.5rem; background: linear-gradient(135deg, var(--primary-900) 0%, var(--primary-800) 100%); color: white;">
+          <div class="card-body" style="padding: 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <div>
+              <div style="font-size: 1.35rem; font-weight: 800; color: #ffffff; display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fa-solid fa-church text-gold"></i>
+                <span>كنيسة مارمينا العجايبي بكوم المحرص</span>
+              </div>
+              <div style="color: var(--accent-gold-400); font-weight: 700; font-size: 1.05rem; margin-top: 2px;">
+                إعداد خدام • المصفوفة الأسبوعية (كل مرحلة منفصلة لوحدها)
+              </div>
+            </div>
+
+            <!-- Multi-Year Week Selector -->
+            <div style="display: flex; align-items: center; gap: 0.75rem; background: rgba(255, 255, 255, 0.1); padding: 0.5rem 0.85rem; border-radius: var(--radius-md);">
+              <label for="week-select" style="font-size: 0.875rem; font-weight: 700; margin-bottom: 0; color: var(--accent-gold-300); white-space: nowrap;">
+                <i class="fa-solid fa-calendar-week"></i> اختر الأسبوع:
+              </label>
+              <select id="week-select" class="form-control" style="background: white; color: var(--primary-900); font-weight: 700; min-width: 250px;">
+                <!-- Populated dynamically across 2024-2030 -->
+              </select>
+            </div>
+          </div>
+        </div>
+
         <!-- Weekly KPI Summary Cards -->
-        <div class="stats-grid" style="margin-bottom: 1.5rem;">
+        <div class="stats-grid weekly-kpis-section" style="margin-bottom: 1.5rem;">
           <div class="stat-card">
             <div class="stat-icon-wrapper stat-icon-primary">
               <i class="fa-solid fa-users"></i>
@@ -380,8 +515,8 @@
           </div>
         </div>
 
-        <!-- Filter Controls Bar -->
-        <div class="card no-print" style="margin-bottom: 1.5rem;">
+        <!-- Filter Controls Bar for Weekly Matrix -->
+        <div class="card no-print weekly-matrix-section" style="margin-bottom: 1.5rem;">
           <div class="card-body" style="padding: 1.25rem;">
             <div style="display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 1rem; align-items: center;" class="filter-grid">
               <div class="input-with-icon" style="position: relative;">
@@ -391,7 +526,7 @@
 
               <div>
                 <select id="filter-grade" class="form-control">
-                  <option value="">جميع المراحل</option>
+                  <option value="">جميع المراحل (كل مرحلة لوحدها)</option>
                 </select>
               </div>
 
@@ -410,17 +545,17 @@
           </div>
         </div>
 
-        <!-- Master 7-Day Weekly Matrix Table Card -->
-        <div class="card">
+        <!-- Master 7-Day Weekly Matrix Table Card (Grouped per Stage) -->
+        <div class="card weekly-matrix-section">
           <div class="card-header" style="flex-wrap: wrap; gap: 0.75rem;">
             <h2 class="card-title">
               <i class="fa-solid fa-table-list text-primary"></i>
-              <span>سجل حضور وغياب الأسبوع لجميع الأيام (<span id="matrix-students-count">0</span> طالب)</span>
+              <span>سجل حضور وغياب الأسبوع — مفصل حسب كل مرحلة (<span id="matrix-students-count">0</span> طالب)</span>
             </h2>
             <div class="flex gap-2">
-              <button class="btn btn-outline btn-sm no-print" onclick="window.print()">
+              <button class="btn btn-outline btn-sm no-print" onclick="document.body.classList.remove('printing-custom-report'); window.print();">
                 <i class="fa-solid fa-print"></i>
-                <span>طباعة</span>
+                <span>طباعة المصفوفة</span>
               </button>
             </div>
           </div>
@@ -481,9 +616,9 @@
       exportSingleStudentBriefWordReport,
       REPORT_SERVICES
     } from "./js/reports.js";
-    import { GRADES, STAGES, STAGE_GROUPS, getPastWeeks, getCurrentWeekId, getActualDayDate, showToast, formatDateArabic } from "./js/utils.js";
+    import { GRADES, STAGES, getIndividualStages, mapLegacyGradeToStage, getPastWeeks, getCurrentWeekId, getActualDayDate, showToast, formatDateArabic } from "./js/utils.js";
     import { initStudentAutocomplete } from "./js/autocomplete.js";
-    import { getAllStudents } from "./js/students.js";
+    import { getAllStudents, normalizeArabic } from "./js/students.js";
 
     let currentWeekId = getCurrentWeekId();
     let currentMatrixData = null;
@@ -506,12 +641,128 @@
       `;
     });
 
-    // Populate Grade Filter
+    const singleMonthInput = document.getElementById("single-student-month-input");
+    if (singleMonthInput) {
+      singleMonthInput.value = new Date().toISOString().slice(0, 7);
+    }
+
+    // Populate Individual Stage Dropdowns & Quick Pills (READ-ONLY from loaded students)
+    const stageGroupSelect = document.getElementById("stage-group-select");
+    const stageQuickPills = document.getElementById("stage-quick-pills");
     const filterGrade = document.getElementById("filter-grade");
-    GRADES.forEach(g => {
-      filterGrade.innerHTML += `<option value="${g}">${g}</option>`;
+
+    async function populateIndividualStagesUI() {
+      const allStudents = await getAllStudents();
+      const individualStages = getIndividualStages(allStudents);
+
+      const currentStageVal = stageGroupSelect.value || "all_separated";
+      stageGroupSelect.innerHTML = `<option value="all_separated">جميع المراحل (كل مرحلة لوحدها منفصلة)</option>` +
+        individualStages.map(st => `<option value="${st}">${st}</option>`).join("");
+      if ([...stageGroupSelect.options].some(o => o.value === currentStageVal)) {
+        stageGroupSelect.value = currentStageVal;
+      }
+
+      const activeSel = stageGroupSelect.value;
+      stageQuickPills.innerHTML = `
+        <button type="button" class="stage-pill-btn ${activeSel === 'all_separated' ? 'active' : ''}" data-stage="all_separated">
+          <i class="fa-solid fa-layer-group"></i> جميع المراحل (كل مرحلة لوحدها)
+        </button>
+      ` + individualStages.map(st => `
+        <button type="button" class="stage-pill-btn ${activeSel === st ? 'active' : ''}" data-stage="${st}">
+          ${st}
+        </button>
+      `).join("");
+
+      stageQuickPills.querySelectorAll(".stage-pill-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const val = btn.dataset.stage;
+          stageGroupSelect.value = val;
+          syncQuickStagePills();
+          loadStageGroupReport();
+        });
+      });
+
+      const currentMatrixGrade = filterGrade.value || "";
+      filterGrade.innerHTML = `<option value="">جميع المراحل (كل مرحلة لوحدها)</option>` +
+        individualStages.map(st => `<option value="${st}">${st}</option>`).join("");
+      if ([...filterGrade.options].some(o => o.value === currentMatrixGrade)) {
+        filterGrade.value = currentMatrixGrade;
+      }
+    }
+
+    function syncQuickStagePills() {
+      const val = stageGroupSelect.value;
+      stageQuickPills.querySelectorAll(".stage-pill-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.stage === val);
+      });
+    }
+
+    // Populate Granular 11 Service Checkboxes for Custom Stage Report & Single Student Report
+    const stageServicesPicker = document.getElementById("stage-services-picker");
+    const singleStudentServicesPicker = document.getElementById("single-student-services-picker");
+
+    function renderServiceCheckboxes(container, checkboxClass) {
+      container.innerHTML = REPORT_SERVICES.map(svc => `
+        <label class="service-chip">
+          <input type="checkbox" class="${checkboxClass}" value="${svc.id}" checked />
+          <i class="fa-solid ${svc.icon} text-primary" style="font-size: 0.85rem;"></i>
+          <span>${svc.name}</span>
+        </label>
+      `).join("");
+    }
+
+    renderServiceCheckboxes(stageServicesPicker, "stage-service-checkbox");
+    renderServiceCheckboxes(singleStudentServicesPicker, "single-service-checkbox");
+
+    function getSelectedStageServiceIds() {
+      return Array.from(document.querySelectorAll(".stage-service-checkbox:checked")).map(el => el.value);
+    }
+
+    function setStageSelectedServices(idsArray) {
+      const set = new Set(idsArray);
+      document.querySelectorAll(".stage-service-checkbox").forEach(cb => {
+        cb.checked = set.has(cb.value);
+      });
+      loadStageGroupReport();
+    }
+
+    function getSelectedSingleStudentServiceIds() {
+      return Array.from(document.querySelectorAll(".single-service-checkbox:checked")).map(el => el.value);
+    }
+
+    // Preset Service Picker Buttons
+    document.getElementById("preset-select-all").addEventListener("click", () => {
+      setStageSelectedServices(REPORT_SERVICES.map(s => s.id));
+    });
+    document.getElementById("preset-clear-all").addEventListener("click", () => {
+      document.querySelectorAll(".stage-service-checkbox").forEach(cb => { cb.checked = false; });
+      loadStageGroupReport();
+    });
+    document.getElementById("preset-sunday-mass").addEventListener("click", () => {
+      setStageSelectedServices(["sunday_mass"]);
+    });
+    document.getElementById("preset-wednesday-mass").addEventListener("click", () => {
+      setStageSelectedServices(["wednesday_mass"]);
+    });
+    document.getElementById("preset-friday-mass").addEventListener("click", () => {
+      setStageSelectedServices(["friday_mass"]);
+    });
+    document.getElementById("preset-tasbeha-sunday").addEventListener("click", () => {
+      setStageSelectedServices(["thursday_tasbeha", "sunday_mass"]);
     });
 
+    stageServicesPicker.addEventListener("change", () => loadStageGroupReport());
+
+    document.getElementById("single-services-all-btn").addEventListener("click", () => {
+      document.querySelectorAll(".single-service-checkbox").forEach(cb => { cb.checked = true; });
+    });
+    document.getElementById("single-services-none-btn").addEventListener("click", () => {
+      document.querySelectorAll(".single-service-checkbox").forEach(cb => { cb.checked = false; });
+    });
+
+    /* ==========================================================================
+       Weekly Attendance Matrix (Separated visually by Individual Stage)
+       ========================================================================== */
     async function loadWeekMatrix() {
       currentWeekId = weekSelect.value;
       const tbody = document.getElementById("matrix-table-tbody");
@@ -539,17 +790,20 @@
     function renderMatrixTable() {
       if (!currentMatrixData) return;
       const tbody = document.getElementById("matrix-table-tbody");
-      const search = document.getElementById("filter-search").value.trim().toLowerCase();
+      const rawSearch = document.getElementById("filter-search").value.trim();
+      const normSearch = normalizeArabic(rawSearch);
+      const rawLower = rawSearch.toLowerCase();
       const grade = filterGrade.value;
       const statusFilter = document.getElementById("filter-status").value;
 
       const filtered = currentMatrixData.students.filter(s => {
         const sCode = (s.studentCode || s.studentId || "").toLowerCase();
-        const matchSearch = !search || 
-          s.name.toLowerCase().includes(search) || 
-          sCode.includes(search) || 
-          (s.qrId && s.qrId.toLowerCase().includes(search));
-        const matchGrade = !grade || s.grade === grade;
+        const sStage = mapLegacyGradeToStage(s.stage || s.grade || "");
+        const matchSearch = !rawSearch || 
+          normalizeArabic(s.name || "").includes(normSearch) || 
+          sCode.includes(rawLower) || 
+          (s.qrId && s.qrId.toLowerCase().includes(rawLower));
+        const matchGrade = !grade || sStage === grade || s.grade === grade;
         
         let matchStatus = true;
         if (statusFilter === "present_active") matchStatus = s.presentDaysCount > 0;
@@ -575,32 +829,60 @@
         return;
       }
 
-      tbody.innerHTML = filtered.map((s, idx) => {
-        const rateColor = s.rate >= 75 ? "badge-present" : (s.rate >= 50 ? "badge-gold" : "badge-absent");
+      // Separate students by Individual Stage
+      const stageOrder = getIndividualStages(filtered);
+      const buckets = new Map();
+      stageOrder.forEach(st => buckets.set(st, []));
+      filtered.forEach(s => {
+        const st = mapLegacyGradeToStage(s.stage || s.grade || "غير محدد");
+        if (!buckets.has(st)) buckets.set(st, []);
+        buckets.get(st).push(s);
+      });
 
-        return `
-          <tr>
-            <td style="text-align: center; font-weight: bold;">${idx + 1}</td>
-            <td><strong style="color: var(--primary-700); font-family: monospace;"><i class="fa-solid fa-id-card"></i> ${s.studentCode}</strong></td>
-            <td>
-              <a href="student.html?id=${s.studentId}" style="font-weight: 700; color: var(--primary-600);">
-                <i class="fa-solid fa-user text-primary" style="margin-left: 4px;"></i> ${s.name}
-              </a>
+      let html = "";
+      buckets.forEach((stageStudents, stageName) => {
+        if (stageStudents.length === 0) return;
+        stageStudents.sort((a, b) => (a.name || "").localeCompare(b.name || "", "ar"));
+
+        html += `
+          <tr class="matrix-stage-divider-row">
+            <td colspan="14">
+              <i class="fa-solid fa-graduation-cap text-primary" style="margin-left: 6px;"></i>
+              مرحلة: ${stageName}
+              <span class="badge badge-primary" style="margin-right: 8px; font-size: 0.78rem;">${stageStudents.length} طالب</span>
             </td>
-            <td><span class="badge badge-none">${s.grade}</span></td>
-            <td style="text-align: center;">${s.days.saturday?.status === 'present' ? '<span class="badge badge-present" title="صلاة العشية: حاضر">✅</span>' : (s.days.saturday?.status === 'absent' ? '<span class="badge badge-absent" title="صلاة العشية: غائب">❌</span>' : '—')}</td>
-            <td style="text-align: center;">${s.days.sunday?.status === 'present' ? '<span class="badge badge-present" title="القداس الإلهي: حاضر">✅</span>' : (s.days.sunday?.status === 'absent' ? '<span class="badge badge-absent" title="القداس الإلهي: غائب">❌</span>' : '—')}</td>
-            <td style="text-align: center;">${s.days.monday?.status === 'present' ? '<span class="badge badge-present" title="الماراثون: حاضر">✅</span>' : (s.days.monday?.status === 'absent' ? '<span class="badge badge-absent" title="الماراثون: غائب">❌</span>' : '—')}</td>
-            <td style="text-align: center;">${s.days.tuesday?.status === 'present' ? '<span class="badge badge-present" title="الماراثون: حاضر">✅</span>' : (s.days.tuesday?.status === 'absent' ? '<span class="badge badge-absent" title="الماراثون: غائب">❌</span>' : '—')}</td>
-            <td style="text-align: center;">${s.days.wednesday?.status === 'present' ? '<span class="badge badge-present" title="القداس الإلهي: حاضر">✅</span>' : (s.days.wednesday?.status === 'absent' ? '<span class="badge badge-absent" title="القداس الإلهي: غائب">❌</span>' : '—')}</td>
-            <td style="text-align: center;">${s.days.thursday?.status === 'present' ? '<span class="badge badge-present" title="التسبيحة والمحاضرة: حاضر">✅</span>' : (s.days.thursday?.status === 'absent' ? '<span class="badge badge-absent" title="التسبيحة والمحاضرة: غائب">❌</span>' : '—')}</td>
-            <td style="text-align: center;">${s.days.friday?.status === 'present' ? '<span class="badge badge-present" title="القداس والدرس: حاضر">✅</span>' : (s.days.friday?.status === 'absent' ? '<span class="badge badge-absent" title="القداس والدرس: غائب">❌</span>' : '—')}</td>
-            <td style="text-align: center; color: #059669; font-weight: bold;">${s.presentDaysCount}</td>
-            <td style="text-align: center; color: #dc2626; font-weight: bold;">${s.absentDaysCount}</td>
-            <td style="text-align: center;"><span class="badge ${rateColor}">${s.rate}%</span></td>
           </tr>
         `;
-      }).join("");
+
+        html += stageStudents.map((s, idx) => {
+          const rateColor = s.rate >= 75 ? "badge-present" : (s.rate >= 50 ? "badge-gold" : "badge-absent");
+
+          return `
+            <tr>
+              <td style="text-align: center; font-weight: bold;">${idx + 1}</td>
+              <td><strong style="color: var(--primary-700); font-family: monospace;"><i class="fa-solid fa-id-card"></i> ${s.studentCode}</strong></td>
+              <td>
+                <a href="student.html?id=${s.studentId}" style="font-weight: 700; color: var(--primary-600);">
+                  <i class="fa-solid fa-user text-primary" style="margin-left: 4px;"></i> ${s.name}
+                </a>
+              </td>
+              <td><span class="badge badge-none">${mapLegacyGradeToStage(s.stage || s.grade)}</span></td>
+              <td style="text-align: center;">${s.days.saturday?.status === 'present' ? '<span class="badge badge-present" title="صلاة العشية: حاضر">✅</span>' : (s.days.saturday?.status === 'absent' ? '<span class="badge badge-absent" title="صلاة العشية: غائب">❌</span>' : '—')}</td>
+              <td style="text-align: center;">${s.days.sunday?.status === 'present' ? '<span class="badge badge-present" title="القداس الإلهي: حاضر">✅</span>' : (s.days.sunday?.status === 'absent' ? '<span class="badge badge-absent" title="القداس الإلهي: غائب">❌</span>' : '—')}</td>
+              <td style="text-align: center;">${s.days.monday?.status === 'present' ? '<span class="badge badge-present" title="الماراثون: حاضر">✅</span>' : (s.days.monday?.status === 'absent' ? '<span class="badge badge-absent" title="الماراثون: غائب">❌</span>' : '—')}</td>
+              <td style="text-align: center;">${s.days.tuesday?.status === 'present' ? '<span class="badge badge-present" title="الماراثون: حاضر">✅</span>' : (s.days.tuesday?.status === 'absent' ? '<span class="badge badge-absent" title="الماراثون: غائب">❌</span>' : '—')}</td>
+              <td style="text-align: center;">${s.days.wednesday?.status === 'present' ? '<span class="badge badge-present" title="القداس الإلهي: حاضر">✅</span>' : (s.days.wednesday?.status === 'absent' ? '<span class="badge badge-absent" title="القداس الإلهي: غائب">❌</span>' : '—')}</td>
+              <td style="text-align: center;">${s.days.thursday?.status === 'present' ? '<span class="badge badge-present" title="التسبيحة والمحاضرة: حاضر">✅</span>' : (s.days.thursday?.status === 'absent' ? '<span class="badge badge-absent" title="التسبيحة والمحاضرة: غائب">❌</span>' : '—')}</td>
+              <td style="text-align: center;">${s.days.friday?.status === 'present' ? '<span class="badge badge-present" title="القداس والدرس: حاضر">✅</span>' : (s.days.friday?.status === 'absent' ? '<span class="badge badge-absent" title="القداس والدرس: غائب">❌</span>' : '—')}</td>
+              <td style="text-align: center; color: #059669; font-weight: bold;">${s.presentDaysCount}</td>
+              <td style="text-align: center; color: #dc2626; font-weight: bold;">${s.absentDaysCount}</td>
+              <td style="text-align: center;"><span class="badge ${rateColor}">${s.rate}%</span></td>
+            </tr>
+          `;
+        }).join("");
+      });
+
+      tbody.innerHTML = html;
     }
 
     // Attach Autocomplete to table filter
@@ -626,24 +908,24 @@
 
     const reportRangeMode = document.getElementById("report-range-mode");
     const customDateRangeBox = document.getElementById("custom-date-range-box");
+    const singleWeekBox = document.getElementById("single-week-filter-box");
+    const singleMonthBox = document.getElementById("single-month-filter-box");
     const reportStartDate = document.getElementById("report-start-date");
     const reportEndDate = document.getElementById("report-end-date");
 
     function updateRangeUi() {
       const mode = reportRangeMode.value;
-      const showCustom = mode === "custom";
-      customDateRangeBox.style.display = showCustom ? "block" : "none";
-      if (!showCustom) {
+      customDateRangeBox.style.display = mode === "custom" ? "block" : "none";
+      singleWeekBox.style.display = (mode === "week" || mode === "all") ? "block" : "none";
+      singleMonthBox.style.display = mode === "month" ? "block" : "none";
+      if (mode !== "custom") {
         reportStartDate.value = "";
         reportEndDate.value = "";
       }
     }
 
     reportRangeMode.addEventListener("change", updateRangeUi);
-
-    function getSelectedReportDays() {
-      return Array.from(document.querySelectorAll("#report-day-picker input:checked")).map(el => el.value);
-    }
+    updateRangeUi();
 
     // Single Student Detailed Report Export
     document.getElementById("btn-export-single-student").addEventListener("click", async () => {
@@ -652,6 +934,12 @@
 
       if (!studentId && !searchVal) {
         showToast("يرجى اختيار طالب أولاً لتصدير تقريره", "warning");
+        return;
+      }
+
+      const selectedServiceIds = getSelectedSingleStudentServiceIds();
+      if (selectedServiceIds.length === 0) {
+        showToast("يرجى اختيار خدمة واحدة على الأقل لتصديرها في التقرير", "warning");
         return;
       }
 
@@ -668,27 +956,32 @@
       }
 
       const mode = reportRangeMode.value;
-      const selectedDays = getSelectedReportDays();
       const reportOptions = {
         mode,
-        selectedDays,
-        weekId: mode === "week" ? singleStudentWeekFilter.value || null : null,
-        month: mode === "month" ? (document.getElementById("single-student-week-filter").value || new Date().toISOString().slice(0, 7)) : null,
+        selectedServiceIds,
+        weekId: mode === "week" ? (singleStudentWeekFilter.value || null) : null,
+        month: mode === "month" ? (singleMonthInput.value || new Date().toISOString().slice(0, 7)) : null,
         startDate: mode === "custom" ? reportStartDate.value : null,
         endDate: mode === "custom" ? reportEndDate.value : null
       };
 
-      showToast("جاري تجهيز وتصدير تقرير الطالب المنسق إلى Word...", "info");
+      showToast("جاري تجهيز وتصدير تقرير الطالب المخصص إلى Word...", "info");
       await exportStudentWordReport(targetStudentId, reportOptions.weekId || null, reportOptions);
     });
 
-    // Single Student Brief Report Export (اسم الطالب، مرحلته، والخدمات وعدد مرات حضوره فقط)
+    // Single Student Brief Report Export
     document.getElementById("btn-export-single-brief").addEventListener("click", async () => {
       const studentId = document.getElementById("selected-student-id-export").value;
       const searchVal = document.getElementById("single-student-search").value.trim();
 
       if (!studentId && !searchVal) {
         showToast("يرجى اختيار طالب أولاً لتصدير تقريره", "warning");
+        return;
+      }
+
+      const selectedServiceIds = getSelectedSingleStudentServiceIds();
+      if (selectedServiceIds.length === 0) {
+        showToast("يرجى اختيار خدمة واحدة على الأقل لتصديرها في التقرير", "warning");
         return;
       }
 
@@ -713,16 +1006,19 @@
         const fri = getActualDayDate(singleStudentWeekFilter.value, "friday");
         startDate = sat.dateIso;
         endDate = fri.dateIso;
+      } else if (mode === "month" && singleMonthInput.value && /^\d{4}-\d{2}$/.test(singleMonthInput.value)) {
+        const [y, m] = singleMonthInput.value.split("-").map(Number);
+        const lastD = new Date(y, m, 0).getDate();
+        startDate = `${y}-${String(m).padStart(2, "0")}-01`;
+        endDate = `${y}-${String(m).padStart(2, "0")}-${String(lastD).padStart(2, "0")}`;
       }
 
       showToast("جاري تجهيز وتصدير التقرير المختصر للطالب إلى Word...", "info");
-      await exportSingleStudentBriefWordReport(targetStudentId, startDate, endDate);
+      await exportSingleStudentBriefWordReport(targetStudentId, startDate, endDate, { selectedServiceIds });
     });
 
-    // Week selector change
+    // Week selector & Weekly Matrix filter listeners
     weekSelect.addEventListener("change", loadWeekMatrix);
-
-    // Filter listeners
     document.getElementById("filter-search").addEventListener("input", renderMatrixTable);
     filterGrade.addEventListener("change", renderMatrixTable);
     document.getElementById("filter-status").addEventListener("change", renderMatrixTable);
@@ -733,24 +1029,32 @@
       renderMatrixTable();
     });
 
-    // Word Export Buttons
+    // Top Word Export Buttons (respect individual stage separation)
     document.getElementById("export-week-word-btn").addEventListener("click", async () => {
-      showToast("جاري تصدير تقرير الأسبوع المختار إلى Word...", "info");
-      await exportWeeklyMatrixWordReport(currentWeekId);
+      showToast("جاري تصدير تقرير الأسبوع مفصلاً بالمراحل إلى Word...", "info");
+      await exportWeeklyMatrixWordReport(currentWeekId, {
+        stageFilter: filterGrade.value,
+        statusFilter: document.getElementById("filter-status").value,
+        search: document.getElementById("filter-search").value.trim()
+      });
     });
 
     document.getElementById("export-master-word-btn").addEventListener("click", async () => {
-      showToast("جاري تصدير التقرير الشامل لجميع الطلاب إلى Word...", "info");
-      await exportAllStudentsWordReport();
+      showToast("جاري تصدير التقرير الشامل مفصلاً بالمراحل إلى Word...", "info");
+      await exportAllStudentsWordReport({
+        stageFilter: filterGrade.value
+      });
     });
 
     /* ==========================================================================
-       Stage Group Reports Logic & Dynamic Service Occurrence Calculations
+       Individual Stage Reports & Custom Service Selection Logic
        ========================================================================== */
-
-    const stageGroupSelect = document.getElementById("stage-group-select");
     const stageStartDate = document.getElementById("stage-start-date");
     const stageEndDate = document.getElementById("stage-end-date");
+    const stageAttendanceFilter = document.getElementById("stage-attendance-filter");
+    const stageStudentSearch = document.getElementById("stage-student-search");
+    const stageShowDatesToggle = document.getElementById("stage-show-dates-toggle");
+    const stageShowTotalsToggle = document.getElementById("stage-show-totals-toggle");
 
     const todayStr = new Date().toISOString().split("T")[0];
     const monthStartStr = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split("T")[0];
@@ -759,6 +1063,14 @@
       stageStartDate.value = monthStartStr;
       stageEndDate.value = todayStr;
     }
+
+    document.getElementById("btn-quick-this-week")?.addEventListener("click", () => {
+      const sat = getActualDayDate(getCurrentWeekId(), "saturday");
+      const fri = getActualDayDate(getCurrentWeekId(), "friday");
+      stageStartDate.value = sat.dateIso;
+      stageEndDate.value = fri.dateIso;
+      loadStageGroupReport();
+    });
 
     document.getElementById("btn-quick-this-month")?.addEventListener("click", () => {
       stageStartDate.value = monthStartStr;
@@ -774,24 +1086,47 @@
       loadStageGroupReport();
     });
 
+    function getStageReportOptions() {
+      return {
+        selectedServiceIds: getSelectedStageServiceIds(),
+        attendanceFilter: stageAttendanceFilter.value,
+        searchQuery: stageStudentSearch.value.trim(),
+        showDates: stageShowDatesToggle.checked,
+        showTotals: stageShowTotalsToggle.checked
+      };
+    }
+
     async function loadStageGroupReport() {
-      const groupId = stageGroupSelect.value;
+      const stageSelection = stageGroupSelect.value || "all_separated";
       const startDate = stageStartDate.value;
       const endDate = stageEndDate.value;
-      const tbody = document.getElementById("stage-table-tbody");
-      const thead = document.getElementById("stage-table-thead");
+      const container = document.getElementById("stage-sections-container");
 
-      tbody.innerHTML = `
-        <tr>
-          <td colspan="15" style="text-align: center; padding: 2.5rem;">
-            <div class="spinner spinner-primary" style="margin: 0 auto;"></div>
-          </td>
-        </tr>
+      const selectedIds = getSelectedStageServiceIds();
+      if (selectedIds.length === 0) {
+        document.getElementById("stage-kpi-students").textContent = "0";
+        document.getElementById("stage-kpi-scheduled").textContent = "0";
+        document.getElementById("stage-kpi-attended").textContent = "0";
+        document.getElementById("stage-kpi-rate").textContent = "0%";
+        container.innerHTML = `
+          <div style="text-align: center; padding: 2.5rem; background: #fffbeb; border: 1.5px solid #f59e0b; border-radius: 10px; color: #92400e; font-weight: 700;">
+            <i class="fa-solid fa-hand-pointer" style="font-size: 1.6rem; display: block; margin-bottom: 0.5rem;"></i>
+            اختر خدمة واحدة على الأقل من الأعلى (مثل: قداس الأربعاء فقط، أو تسبيحة الخميس + قداس الأحد) ليظهر التقرير هنا
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div style="text-align: center; padding: 2.5rem; background: white; border-radius: 10px; border: 1px solid var(--border-light);">
+          <div class="spinner spinner-primary" style="margin: 0 auto;"></div>
+        </div>
       `;
 
       try {
-        const reportData = await calculateStageGroupReportData(groupId, startDate, endDate);
-        const { services, students, stats } = reportData;
+        const opts = getStageReportOptions();
+        const reportData = await calculateStageGroupReportData(stageSelection, startDate, endDate, opts);
+        const { services, stageSections, stats } = reportData;
 
         // Update KPIs
         document.getElementById("stage-kpi-students").textContent = stats.totalStudents;
@@ -799,85 +1134,138 @@
         document.getElementById("stage-kpi-attended").textContent = stats.totalAttendedAll;
         document.getElementById("stage-kpi-rate").textContent = `${stats.groupRate}%`;
 
-        // Update table header with dynamic service occurrence count
-        thead.innerHTML = `
-          <tr>
-            <th style="width: 3%;">م</th>
-            <th style="width: 10%;">الكود</th>
-            <th style="width: 16%;">الاسم</th>
-            <th style="width: 10%;">المرحلة</th>
-            ${services.map(s => `
-              <th style="text-align: center;">
-                ${s.shortName || s.name}<br>
-                <small style="color: #fbbf24; font-size: 0.75rem;">(${s.scheduledCount})</small>
-              </th>
-            `).join("")}
-            <th style="width: 7%; text-align: center;">الإجمالي</th>
-            <th style="width: 5%; text-align: center;">النسبة</th>
-            <th style="width: 6%; text-align: center;">مختصر</th>
-          </tr>
-        `;
-
-        if (students.length === 0) {
-          tbody.innerHTML = `
-            <tr>
-              <td colspan="${services.length + 6}">
-                <div class="empty-state">
-                  <i class="fa-solid fa-user-slash empty-state-icon"></i>
-                  <h3 class="empty-state-title">لا يوجد طلاب مسجلون في هذه المرحلة</h3>
-                </div>
-              </td>
-            </tr>
+        if (stageSections.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state" style="background: white; border-radius: 10px; border: 1px solid var(--border-light); padding: 2.5rem;">
+              <i class="fa-solid fa-user-slash empty-state-icon"></i>
+              <h3 class="empty-state-title">لا يوجد طلاب مطابقون لهذه الاختيارات</h3>
+              <p class="empty-state-desc">تأكد من اختيار المرحلة أو تعديل فلتر الحضور أو الفترة الزمنية.</p>
+            </div>
           `;
           return;
         }
 
-        tbody.innerHTML = students.map((s, idx) => {
-          const rateColor = s.overallRate >= 75 ? "badge-present" : (s.overallRate >= 50 ? "badge-gold" : "badge-absent");
+        // Render EACH Stage in its OWN Independent Section & Table!
+        container.innerHTML = stageSections.map(sec => {
+          const tableHeaders = `
+            <tr>
+              <th style="width: 4%; text-align: center;">م</th>
+              <th style="width: 11%;">الكود</th>
+              <th style="width: 22%;">اسم الطالب</th>
+              ${services.map(s => `
+                <th style="text-align: center;">
+                  ${s.name}<br>
+                  <small style="color: #fbbf24; font-size: 0.75rem;">(المجدول: ${s.scheduledCount})</small>
+                </th>
+              `).join("")}
+              ${opts.showTotals ? `
+                <th style="width: 8%; text-align: center;">الإجمالي</th>
+                <th style="width: 7%; text-align: center;">النسبة</th>
+              ` : ""}
+              <th style="width: 7%; text-align: center;" class="no-print">مختصر</th>
+            </tr>
+          `;
 
-          const serviceCells = services.map(svc => {
-            const sData = s.services[svc.id];
-            const attended = sData?.attendedCount || 0;
-            const scheduled = svc.scheduledCount || 0;
-            if (scheduled === 0) return `<td style="text-align: center; color: #94a3b8;">—</td>`;
-            const badgeClass = attended > 0 ? "badge-present" : "badge-absent";
-            return `
-              <td style="text-align: center;">
-                <span class="badge ${badgeClass}" style="font-size: 0.78rem;">
-                  ${attended} / ${scheduled}
-                </span>
-              </td>
+          let bodyRows = "";
+          if (sec.students.length === 0) {
+            const colSpan = 4 + services.length + (opts.showTotals ? 2 : 0);
+            bodyRows = `
+              <tr>
+                <td colspan="${colSpan}" style="text-align: center; padding: 1.5rem; color: var(--text-muted);">
+                  لا يوجد طلاب مطابقون في مرحلة ${sec.stageName}
+                </td>
+              </tr>
             `;
-          }).join("");
+          } else {
+            bodyRows = sec.students.map((s, idx) => {
+              const rateColor = s.overallRate >= 75 ? "badge-present" : (s.overallRate >= 50 ? "badge-gold" : "badge-absent");
+
+              const serviceCells = services.map(svc => {
+                const sData = s.services[svc.id];
+                const attended = sData?.attendedCount || 0;
+                const scheduled = svc.scheduledCount || 0;
+                if (scheduled === 0 && attended === 0) {
+                  return `<td style="text-align: center; color: #94a3b8;">—</td>`;
+                }
+                const badgeClass = attended > 0 ? "badge-present" : "badge-absent";
+                const datesHint = (opts.showDates && sData?.attendedDates?.length)
+                  ? `<div style="font-size: 0.72rem; color: #334155; margin-top: 3px;">${sData.attendedDates.join(" • ")}</div>`
+                  : "";
+                return `
+                  <td style="text-align: center;">
+                    <span class="badge ${badgeClass}" style="font-size: 0.8rem;">
+                      ${scheduled > 0 ? `${attended} / ${scheduled}` : attended}
+                    </span>
+                    ${datesHint}
+                  </td>
+                `;
+              }).join("");
+
+              return `
+                <tr>
+                  <td style="text-align: center; font-weight: bold;">${idx + 1}</td>
+                  <td><strong style="color: var(--primary-700); font-family: monospace;">${s.studentCode}</strong></td>
+                  <td>
+                    <a href="student.html?id=${s.studentId}" style="font-weight: 700; color: var(--primary-600);">
+                      ${s.name}
+                    </a>
+                  </td>
+                  ${serviceCells}
+                  ${opts.showTotals ? `
+                    <td style="text-align: center; font-weight: bold; color: var(--primary-700);">${s.totalAttended} / ${s.totalScheduled}</td>
+                    <td style="text-align: center;"><span class="badge ${rateColor}">${s.overallRate}%</span></td>
+                  ` : ""}
+                  <td style="text-align: center;" class="no-print">
+                    <button type="button" class="btn btn-outline btn-sm btn-brief-student-row" data-id="${s.studentId}" title="تحميل تقرير مختصر للخدمات المختارة فقط (Word)">
+                      <i class="fa-solid fa-file-word text-gold"></i>
+                    </button>
+                  </td>
+                </tr>
+              `;
+            }).join("");
+          }
 
           return `
-            <tr>
-              <td style="text-align: center; font-weight: bold;">${idx + 1}</td>
-              <td><strong style="color: var(--primary-700); font-family: monospace;">${s.studentCode}</strong></td>
-              <td>
-                <a href="student.html?id=${s.studentId}" style="font-weight: 700; color: var(--primary-600);">
-                  ${s.name}
-                </a>
-              </td>
-              <td><span class="badge badge-none">${s.stage}</span></td>
-              ${serviceCells}
-              <td style="text-align: center; font-weight: bold; color: var(--primary-700);">${s.totalAttended} / ${s.totalScheduled}</td>
-              <td style="text-align: center;"><span class="badge ${rateColor}">${s.overallRate}%</span></td>
-              <td style="text-align: center;">
-                <button type="button" class="btn btn-outline btn-sm btn-brief-student-row" data-id="${s.studentId}" title="تحميل تقرير مختصر Word">
-                  <i class="fa-solid fa-file-word text-gold"></i>
+            <div class="stage-section-card">
+              <div class="stage-section-header">
+                <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
+                  <span style="background: var(--primary-700); color: white; padding: 0.3rem 0.75rem; border-radius: 8px; font-weight: 800; font-size: 0.95rem;">
+                    <i class="fa-solid fa-graduation-cap text-gold"></i> مرحلة: ${sec.stageName}
+                  </span>
+                  <span class="badge badge-primary">${sec.stats.totalStudents} طالب</span>
+                  <span class="badge badge-present">إجمالي الحضور: ${sec.stats.totalAttendedAll}</span>
+                  <span class="badge badge-gold">نسبة الالتزام: ${sec.stats.groupRate}%</span>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm btn-export-single-stage no-print" data-stage="${sec.stageName}" style="font-weight: 700;">
+                  <i class="fa-solid fa-file-word text-primary"></i>
+                  <span>تصدير ${sec.stageName} لوحدها (Word)</span>
                 </button>
-              </td>
-            </tr>
+              </div>
+              <div class="table-responsive" style="max-height: 440px; overflow-y: auto; margin: 0;">
+                <table class="data-table" style="font-size: 0.85rem; margin: 0;">
+                  <thead>${tableHeaders}</thead>
+                  <tbody>${bodyRows}</tbody>
+                </table>
+              </div>
+            </div>
           `;
         }).join("");
 
-        // Attach listeners for row brief export buttons
-        document.querySelectorAll(".btn-brief-student-row").forEach(btn => {
+        // Attach per-student brief Word export buttons (preserving selected services!)
+        container.querySelectorAll(".btn-brief-student-row").forEach(btn => {
           btn.addEventListener("click", async () => {
             const stuId = btn.getAttribute("data-id");
-            showToast("جاري تصدير التقرير المختصر للطالب...", "info");
-            await exportSingleStudentBriefWordReport(stuId, startDate, endDate);
+            showToast("جاري تصدير التقرير المختصر للطالب بالخدمات المختارة...", "info");
+            await exportSingleStudentBriefWordReport(stuId, startDate, endDate, { selectedServiceIds: opts.selectedServiceIds });
+          });
+        });
+
+        // Attach per-stage standalone Word export buttons
+        container.querySelectorAll(".btn-export-single-stage").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const stName = btn.getAttribute("data-stage");
+            showToast(`جاري تصدير تقرير مرحلة (${stName}) إلى Word...`, "info");
+            await exportStageGroupWordReport(stName, startDate, endDate, opts);
           });
         });
 
@@ -887,27 +1275,52 @@
       }
     }
 
+    stageGroupSelect.addEventListener("change", () => {
+      syncQuickStagePills();
+      loadStageGroupReport();
+    });
+    stageStartDate.addEventListener("change", loadStageGroupReport);
+    stageEndDate.addEventListener("change", loadStageGroupReport);
+    stageAttendanceFilter.addEventListener("change", loadStageGroupReport);
+    stageStudentSearch.addEventListener("input", loadStageGroupReport);
+    stageShowDatesToggle.addEventListener("change", loadStageGroupReport);
+    stageShowTotalsToggle.addEventListener("change", loadStageGroupReport);
     document.getElementById("stage-load-btn").addEventListener("click", loadStageGroupReport);
 
     document.getElementById("stage-export-word-btn").addEventListener("click", async () => {
-      const groupId = stageGroupSelect.value;
+      const selectedIds = getSelectedStageServiceIds();
+      if (selectedIds.length === 0) {
+        showToast("يرجى اختيار خدمة واحدة على الأقل لتصديرها", "warning");
+        return;
+      }
+      const stageSelection = stageGroupSelect.value || "all_separated";
       const startDate = stageStartDate.value;
       const endDate = stageEndDate.value;
-      showToast("جاري تصدير تقرير المرحلة إلى مستند Word...", "info");
-      await exportStageGroupWordReport(groupId, startDate, endDate);
+      showToast("جاري تصدير التقرير المخصص إلى مستند Word...", "info");
+      await exportStageGroupWordReport(stageSelection, startDate, endDate, getStageReportOptions());
+    });
+
+    document.getElementById("stage-print-btn").addEventListener("click", () => {
+      document.body.classList.add("printing-custom-report");
+      window.print();
+      setTimeout(() => document.body.classList.remove("printing-custom-report"), 500);
     });
 
     window.addEventListener('church_attendance_updated', () => {
       loadWeekMatrix();
       loadStageGroupReport();
     });
-    window.addEventListener('church_students_updated', () => {
+    window.addEventListener('church_students_updated', async () => {
+      await populateIndividualStagesUI();
       loadWeekMatrix();
       loadStageGroupReport();
     });
 
-    loadWeekMatrix();
-    loadStageGroupReport();
+    // Initial boot
+    (async () => {
+      await populateIndividualStagesUI();
+      await Promise.all([loadWeekMatrix(), loadStageGroupReport()]);
+    })();
   </script>
 </body>
 </html>

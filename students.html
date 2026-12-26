@@ -23,6 +23,35 @@
       50% { top: 88%; opacity: 1; }
       100% { top: 12%; opacity: 0.3; }
     }
+    .students-stage-pill {
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      border: 1.5px solid var(--primary-200);
+      background: white;
+      color: var(--primary-800);
+      font-weight: 700;
+      font-size: 0.83rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .students-stage-pill:hover {
+      border-color: var(--primary-500);
+      background: var(--primary-50);
+    }
+    .students-stage-pill.active {
+      background: linear-gradient(135deg, var(--primary-600), var(--primary-700));
+      color: white;
+      border-color: var(--primary-700);
+    }
+    .student-stage-divider td {
+      background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%) !important;
+      color: #1e1b4b;
+      font-weight: 800;
+      font-size: 0.95rem;
+      padding: 0.65rem 1rem !important;
+      border-top: 2px solid var(--primary-400) !important;
+      border-bottom: 2px solid var(--primary-300) !important;
+    }
   </style>
 </head>
 <body>
@@ -96,6 +125,10 @@
               <button id="reset-filters-btn" class="btn btn-outline btn-icon" title="إعادة تعيين الفلاتر">
                 <i class="fa-solid fa-rotate-left"></i>
               </button>
+            </div>
+            <!-- Quick Individual Stage Pills -->
+            <div id="students-stage-pills" style="display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.85rem; padding-top: 0.85rem; border-top: 1px dashed var(--border-light);">
+              <!-- Populated dynamically with every stage separated -->
             </div>
           </div>
         </div>
@@ -520,38 +553,72 @@
         return;
       }
 
-      tbody.innerHTML = filtered.map(s => `
-        <tr>
-          <td>
-            <a href="student.html?id=${s.studentId}" style="font-weight: 700; color: var(--primary-600);">
-              <i class="fa-solid fa-user text-primary" style="margin-left: 6px;"></i> ${s.name}
-            </a>
-          </td>
-          <td><strong style="color: var(--primary-700); font-family: monospace;"><i class="fa-solid fa-id-card"></i> ${s.studentCode || s.studentId}</strong></td>
-          <td><span class="badge badge-primary">${s.stage || s.grade}</span></td>
-          <td><span style="color: var(--accent-gold-600); font-family: monospace;"><i class="fa-solid fa-qrcode"></i> ${s.qrId}</span></td>
-          <td>${s.phone || '<span class="text-muted">—</span>'}</td>
-          <td>
-            <span class="badge ${s.status === 'active' ? 'badge-active' : 'badge-inactive'}">
-              ${s.status === 'active' ? 'نشط' : 'معطل'}
-            </span>
-          </td>
-          <td style="text-align: center; white-space: nowrap;">
-            <a href="student.html?id=${s.studentId}" class="btn btn-outline btn-sm" title="عرض السجل والتقرير">
-              <i class="fa-solid fa-eye"></i>
-            </a>
-            <button type="button" class="btn btn-outline btn-sm" onclick="openEditModalDirectly('${s.studentId}')" title="تعديل">
-              <i class="fa-solid fa-pen-to-square"></i>
-            </button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="toggleStudentStatusDirectly('${s.studentId}')" title="${s.status === 'active' ? 'تعطيل الطالب' : 'تفعيل الطالب'}">
-              <i class="fa-solid ${s.status === 'active' ? 'fa-user-slash text-danger' : 'fa-user-check text-success'}"></i>
-            </button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="deleteStudentDirectly('${s.studentId}', '${s.name}')" title="حذف نهائي" style="color: var(--danger-600);">
-              <i class="fa-solid fa-trash-can"></i>
-            </button>
-          </td>
-        </tr>
-      `).join("");
+      // Group filtered students by individual stage ("كل مرحلة لوحدها")
+      const stageOrder = [...STAGES_LIST];
+      filtered.forEach(s => {
+        const st = (s.stage || s.grade || "غير محدد").trim();
+        if (st && !stageOrder.includes(st)) stageOrder.push(st);
+      });
+
+      const buckets = new Map();
+      stageOrder.forEach(st => buckets.set(st, []));
+      filtered.forEach(s => {
+        const st = (s.stage || s.grade || "غير محدد").trim() || "غير محدد";
+        if (!buckets.has(st)) buckets.set(st, []);
+        buckets.get(st).push(s);
+      });
+
+      let rowsHtml = "";
+      buckets.forEach((stageList, stageName) => {
+        if (stageList.length === 0) return;
+        stageList.sort((a, b) => (a.name || "").localeCompare(b.name || "", "ar"));
+
+        rowsHtml += `
+          <tr class="student-stage-divider">
+            <td colspan="7">
+              <i class="fa-solid fa-graduation-cap text-primary" style="margin-left: 6px;"></i>
+              مرحلة: ${stageName}
+              <span class="badge badge-primary" style="margin-right: 8px; font-size: 0.78rem;">${stageList.length} طالب</span>
+            </td>
+          </tr>
+        `;
+
+        rowsHtml += stageList.map((s, idx) => `
+          <tr>
+            <td>
+              <span style="color: var(--text-muted); font-size: 0.8rem; font-weight: 700; margin-left: 6px;">${idx + 1}.</span>
+              <a href="student.html?id=${s.studentId}" style="font-weight: 700; color: var(--primary-600);">
+                <i class="fa-solid fa-user text-primary" style="margin-left: 4px;"></i> ${s.name}
+              </a>
+            </td>
+            <td><strong style="color: var(--primary-700); font-family: monospace;"><i class="fa-solid fa-id-card"></i> ${s.studentCode || s.studentId}</strong></td>
+            <td><span class="badge badge-primary">${s.stage || s.grade}</span></td>
+            <td><span style="color: var(--accent-gold-600); font-family: monospace;"><i class="fa-solid fa-qrcode"></i> ${s.qrId}</span></td>
+            <td>${s.phone || '<span class="text-muted">—</span>'}</td>
+            <td>
+              <span class="badge ${s.status === 'active' ? 'badge-active' : 'badge-inactive'}">
+                ${s.status === 'active' ? 'نشط' : 'معطل'}
+              </span>
+            </td>
+            <td style="text-align: center; white-space: nowrap;">
+              <a href="student.html?id=${s.studentId}" class="btn btn-outline btn-sm" title="عرض السجل والتقرير">
+                <i class="fa-solid fa-eye"></i>
+              </a>
+              <button type="button" class="btn btn-outline btn-sm" onclick="openEditModalDirectly('${s.studentId}')" title="تعديل">
+                <i class="fa-solid fa-pen-to-square"></i>
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="toggleStudentStatusDirectly('${s.studentId}')" title="${s.status === 'active' ? 'تعطيل الطالب' : 'تفعيل الطالب'}">
+                <i class="fa-solid ${s.status === 'active' ? 'fa-user-slash text-danger' : 'fa-user-check text-success'}"></i>
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="deleteStudentDirectly('${s.studentId}', '${s.name}')" title="حذف نهائي" style="color: var(--danger-600);">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </td>
+          </tr>
+        `).join("");
+      });
+
+      tbody.innerHTML = rowsHtml;
     };
 
     window.toggleStudentStatusDirectly = function(studentId) {
@@ -1157,14 +1224,39 @@
       }
     });
 
-    // Populate stage selects
+    // Populate stage selects & quick individual stage pills
     const gFilter = document.getElementById("grade-filter");
     const sGrade = document.getElementById("student-grade-input");
+    const pillsContainer = document.getElementById("students-stage-pills");
+
     STAGES_LIST.forEach(st => {
       gFilter.innerHTML += `<option value="${st}">${st}</option>`;
       sGrade.innerHTML += `<option value="${st}">${st}</option>`;
     });
     sGrade.innerHTML += `<option value="custom">مرحلة أخرى (كتابة يدوية)...</option>`;
+
+    function renderStudentStagePills() {
+      if (!pillsContainer) return;
+      const activeStage = gFilter.value || "";
+      pillsContainer.innerHTML = `
+        <button type="button" class="students-stage-pill ${activeStage === '' ? 'active' : ''}" data-stage="">
+          <i class="fa-solid fa-layer-group"></i> جميع المراحل (كل مرحلة لوحدها)
+        </button>
+      ` + STAGES_LIST.map(st => `
+        <button type="button" class="students-stage-pill ${activeStage === st ? 'active' : ''}" data-stage="${st}">
+          ${st}
+        </button>
+      `).join("");
+
+      pillsContainer.querySelectorAll(".students-stage-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          gFilter.value = btn.dataset.stage;
+          renderStudentStagePills();
+          window.renderStudentsTableImmediate();
+        });
+      });
+    }
+    renderStudentStagePills();
 
     sGrade.addEventListener("change", function() {
       const customBox = document.getElementById("student-custom-stage-container");
@@ -1178,12 +1270,16 @@
 
     // Search and Filter Listeners
     document.getElementById("search-input")?.addEventListener("input", () => window.renderStudentsTableImmediate());
-    document.getElementById("grade-filter")?.addEventListener("change", () => window.renderStudentsTableImmediate());
+    document.getElementById("grade-filter")?.addEventListener("change", () => {
+      renderStudentStagePills();
+      window.renderStudentsTableImmediate();
+    });
     document.getElementById("status-filter")?.addEventListener("change", () => window.renderStudentsTableImmediate());
     document.getElementById("reset-filters-btn")?.addEventListener("click", () => {
       document.getElementById("search-input").value = "";
       document.getElementById("grade-filter").value = "";
       document.getElementById("status-filter").value = "";
+      renderStudentStagePills();
       window.renderStudentsTableImmediate();
     });
 

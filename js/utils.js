@@ -45,6 +45,24 @@ export const STAGE_GROUPS = {
 
 export const GRADES = STAGES;
 
+/**
+ * Returns every stage individually (canonical STAGES + any custom stage existing on students)
+ */
+export function getIndividualStages(students = []) {
+  const result = [...STAGES];
+  const seen = new Set(STAGES);
+  if (Array.isArray(students)) {
+    students.forEach(s => {
+      const st = mapLegacyGradeToStage(s?.stage || s?.grade || "");
+      if (st && !seen.has(st)) {
+        seen.add(st);
+        result.push(st);
+      }
+    });
+  }
+  return result;
+}
+
 export function mapLegacyGradeToStage(grade) {
   if (!grade) return "أولى ثانوي";
   const g = String(grade).trim();
@@ -249,9 +267,9 @@ export function parseStudentQrPayload(rawPayload) {
  */
 export function calculateServiceOccurrencesInPeriod(startDateIso, endDateIso) {
   if (!startDateIso || !endDateIso) return {};
-  const start = new Date(startDateIso);
-  const end = new Date(endDateIso);
-  if (start > end) return {};
+  const start = new Date(`${String(startDateIso).slice(0, 10)}T12:00:00`);
+  const end = new Date(`${String(endDateIso).slice(0, 10)}T12:00:00`);
+  if (isNaN(start.getTime()) || isNaN(end.getTime()) || start > end) return {};
 
   const DAY_KEYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
   const counts = {
@@ -263,6 +281,17 @@ export function calculateServiceOccurrencesInPeriod(startDateIso, endDateIso) {
     spiritualNotebook: 0,
     lecture2: 0,
     lesson: 0,
+    saturday_vespers: 0,
+    sunday_mass: 0,
+    monday_marathon: 0,
+    tuesday_marathon: 0,
+    wednesday_mass: 0,
+    thursday_tasbeha: 0,
+    thursday_lecture1: 0,
+    thursday_spiritualNotebook: 0,
+    friday_mass: 0,
+    friday_lecture2: 0,
+    friday_lesson: 0,
     totalScheduledSessions: 0
   };
 
@@ -272,6 +301,8 @@ export function calculateServiceOccurrencesInPeriod(startDateIso, endDateIso) {
     const dayKey = DAY_KEYS[dayIndex];
     const parts = ATTENDANCE_PARTS[dayKey] || [];
     for (const p of parts) {
+      const compoundKey = `${dayKey}_${p.id}`;
+      counts[compoundKey] = (counts[compoundKey] || 0) + 1;
       counts[p.id] = (counts[p.id] || 0) + 1;
       counts.totalScheduledSessions++;
     }
