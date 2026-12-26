@@ -3,15 +3,98 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>لوحة التحكم - Attendance QR</title>
+  <title>لوحة التحكم والرسوم البيانية - Attendance QR</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/dashboard.css">
   <link rel="stylesheet" href="css/responsive.css">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#4338ca">
-  <!-- Chart.js -->
+  <!-- Chart.js with multi-CDN fallback -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    if (typeof window.Chart === "undefined") {
+      document.write('<script src="https://unpkg.com/chart.js@4.4.1/dist/chart.umd.min.js"><\\/script>');
+    }
+  </script>
+  <style>
+    .charts-grid-2x2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 1.75rem;
+    }
+    .stage-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+    .stage-mini-card {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .stage-mini-card:hover {
+      border-color: var(--primary-400);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .stage-mini-card.active {
+      border-color: var(--primary-600);
+      background: linear-gradient(135deg, #eef2ff 0%, #ffffff 100%);
+      box-shadow: 0 4px 12px rgba(67, 56, 202, 0.18);
+    }
+    .stage-mini-progress {
+      height: 6px;
+      background: var(--bg-surface-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 0.5rem;
+    }
+    .stage-mini-progress-bar {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+    .chart-toggle-group {
+      display: inline-flex;
+      background: var(--bg-surface-subtle);
+      padding: 3px;
+      border-radius: 8px;
+      gap: 3px;
+    }
+    .chart-toggle-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 0.3rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .chart-toggle-btn.active {
+      background: var(--primary-600);
+      color: white;
+    }
+    .chart-canvas-wrap {
+      height: 290px;
+      position: relative;
+      width: 100%;
+    }
+    @media (max-width: 991px) {
+      .charts-grid-2x2 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
 <body>
   <div class="app-container">
@@ -19,7 +102,7 @@
     <!-- Mobile Sidebar Overlay -->
     <div class="sidebar-overlay" id="sidebar-overlay"></div>
 
-    <!-- Sidebar Navigation -->
+    <!-- Horizontal Top Navbar -->
     <aside class="sidebar">
       <div class="sidebar-header">
         <div class="brand-logo">
@@ -99,7 +182,7 @@
 
       <!-- Page Content -->
       <main class="page-content">
-        <!-- Church Banner with Multi-Year Week Picker -->
+        <!-- Church Banner with Week & Stage Pickers -->
         <div class="page-header" style="background: linear-gradient(135deg, var(--primary-900) 0%, var(--primary-800) 100%); color: white; padding: 1.5rem; border-radius: var(--radius-lg); margin-bottom: 1.5rem;">
           <div>
             <div style="color: var(--accent-gold-400); font-weight: 700; font-size: 0.95rem; margin-bottom: 0.25rem;">
@@ -108,10 +191,19 @@
             <h1 class="page-title" style="color: white; font-size: 1.65rem; margin-bottom: 0.35rem;">
               كنيسة مارمينا العجايبي بكوم المحرص
             </h1>
-            <p class="page-subtitle" style="color: var(--primary-100);">نظام متابعة وإدارة الحضور والغياب لجميع أيام الأسبوع ولمدة سنوات قادمة</p>
+            <p class="page-subtitle" style="color: var(--primary-100);">لوحة المتابعة الذكية والرسوم البيانية التفاعلية لجميع المراحل والخدمات</p>
           </div>
           
           <div class="flex gap-2" style="align-items: center; flex-wrap: wrap;">
+            <div style="background: rgba(255, 255, 255, 0.12); padding: 0.35rem 0.75rem; border-radius: var(--radius-md); display: flex; align-items: center; gap: 0.5rem;">
+              <label for="dashboard-stage-filter" style="font-size: 0.8rem; font-weight: 700; margin-bottom: 0; color: var(--accent-gold-300); white-space: nowrap;">
+                المرحلة:
+              </label>
+              <select id="dashboard-stage-filter" class="form-control form-control-sm" style="background: white; color: var(--primary-900); font-weight: 700; min-width: 140px;">
+                <option value="">جميع المراحل</option>
+              </select>
+            </div>
+
             <div style="background: rgba(255, 255, 255, 0.12); padding: 0.35rem 0.75rem; border-radius: var(--radius-md); display: flex; align-items: center; gap: 0.5rem;">
               <label for="dashboard-week-select" style="font-size: 0.8rem; font-weight: 700; margin-bottom: 0; color: var(--accent-gold-300); white-space: nowrap;">
                 الأسبوع:
@@ -135,7 +227,7 @@
               <i class="fa-solid fa-users"></i>
             </div>
             <div class="stat-info">
-              <span class="stat-label">إجمالي الطلاب</span>
+              <span class="stat-label" id="kpi-students-title">إجمالي الطلاب</span>
               <span class="stat-value" id="kpi-total-students">0</span>
               <span class="stat-subtext" id="kpi-active-students">0 نشط في النظام</span>
             </div>
@@ -170,7 +262,25 @@
             <div class="stat-info">
               <span class="stat-label">نسبة الحضور العامة</span>
               <span class="stat-value" id="kpi-attendance-rate">0%</span>
-              <span class="stat-subtext">معدل التزام الطلاب</span>
+              <span class="stat-subtext" id="kpi-rate-subtitle">معدل التزام الطلاب</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Per-Stage Quick Overview Strip (كل مرحلة لوحدها) -->
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <div class="card-header" style="padding: 0.85rem 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+            <h3 class="card-title text-sm" style="margin: 0;">
+              <i class="fa-solid fa-layer-group text-primary"></i>
+              <span>ملخص المراحل الدراسية (اضغط على أي مرحلة لعرض رسومها البيانية لوحدها)</span>
+            </h3>
+            <button type="button" class="btn btn-outline btn-sm" id="reset-stage-filter-btn" style="display: none; font-size: 0.78rem;">
+              <i class="fa-solid fa-rotate-left"></i> عرض كل المراحل
+            </button>
+          </div>
+          <div class="card-body" style="padding: 1rem 1.25rem 0.25rem;">
+            <div class="stage-mini-grid" id="stage-mini-cards-container">
+              <!-- Populated dynamically with one card per individual stage -->
             </div>
           </div>
         </div>
@@ -224,31 +334,67 @@
           </div>
         </div>
 
-        <!-- Charts Grid -->
-        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; margin-bottom: 2rem;" class="charts-container">
+        <!-- 2x2 Interactive Charts Grid -->
+        <div class="charts-grid-2x2 charts-container">
+          <!-- Chart 1: Weekly Attendance Bar/Line Chart -->
           <div class="card" style="margin-bottom: 0;">
-            <div class="card-header">
-              <h2 class="card-title">
-                <i class="fa-solid fa-chart-line text-primary"></i>
-                <span>معدل الحضور اليومي للأسبوع المختار</span>
+            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+              <h2 class="card-title" style="margin: 0;">
+                <i class="fa-solid fa-chart-column text-primary"></i>
+                <span>الحضور اليومي خلال الأسبوع</span>
               </h2>
+              <div class="chart-toggle-group">
+                <button type="button" class="chart-toggle-btn active" data-chart-type="bar" id="btn-weekly-bar">أعمدة</button>
+                <button type="button" class="chart-toggle-btn" data-chart-type="line" id="btn-weekly-line">منحنى</button>
+              </div>
             </div>
             <div class="card-body">
-              <div style="height: 280px; position: relative;">
+              <div class="chart-canvas-wrap" id="wrap-weekly-chart">
                 <canvas id="weeklyAttendanceChart"></canvas>
               </div>
             </div>
           </div>
 
+          <!-- Chart 2: Stage-by-Stage Attendance Rate Comparison -->
           <div class="card" style="margin-bottom: 0;">
             <div class="card-header">
-              <h2 class="card-title">
-                <i class="fa-solid fa-chart-pie text-gold"></i>
-                <span>توزيع الطلاب حسب المراحل</span>
+              <h2 class="card-title" style="margin: 0;">
+                <i class="fa-solid fa-chart-bar text-success"></i>
+                <span>مقارنة حضور كل مرحلة لوحدها (%)</span>
               </h2>
             </div>
             <div class="card-body">
-              <div style="height: 280px; position: relative;">
+              <div class="chart-canvas-wrap" id="wrap-stage-rate-chart">
+                <canvas id="stageAttendanceChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chart 3: Services Breakdown (All 11 Granular Services) -->
+          <div class="card" style="margin-bottom: 0;">
+            <div class="card-header">
+              <h2 class="card-title" style="margin: 0;">
+                <i class="fa-solid fa-ranking-star text-primary"></i>
+                <span>معدل الحضور حسب كل خدمة بالتفصيل</span>
+              </h2>
+            </div>
+            <div class="card-body">
+              <div class="chart-canvas-wrap" id="wrap-services-chart">
+                <canvas id="servicesBreakdownChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chart 4: Students Distribution by Stage (Doughnut) -->
+          <div class="card" style="margin-bottom: 0;">
+            <div class="card-header">
+              <h2 class="card-title" style="margin: 0;">
+                <i class="fa-solid fa-chart-pie text-gold"></i>
+                <span>توزيع عدد الطلاب حسب كل مرحلة</span>
+              </h2>
+            </div>
+            <div class="card-body">
+              <div class="chart-canvas-wrap" id="wrap-grade-chart">
                 <canvas id="gradeDistributionChart"></canvas>
               </div>
             </div>
@@ -262,7 +408,7 @@
               <i class="fa-solid fa-clock-rotate-left text-primary"></i>
               <span>آخر عمليات تسجيل الحضور للأسبوع</span>
             </h2>
-            <a href="reports.html" class="btn btn-outline btn-sm">عرض جدول الأسبوع الشامل</a>
+            <a href="reports.html" class="btn btn-outline btn-sm">عرض التقارير التفصيلية</a>
           </div>
           <div class="table-responsive">
             <table class="data-table">
@@ -271,13 +417,14 @@
                   <th>اسم الطالب</th>
                   <th>كود الطالب</th>
                   <th>المرحلة</th>
-                  <th>اليوم المسجل</th>
-                  <th>حالة الحضور</th>
+                  <th>اليوم والخدمة</th>
+                  <th>الوقت</th>
+                  <th>الحالة</th>
                 </tr>
               </thead>
               <tbody id="recent-attendance-tbody">
                 <tr>
-                  <td colspan="5" style="text-align: center; padding: 2rem;">
+                  <td colspan="6" style="text-align: center; padding: 2rem;">
                     <div class="spinner spinner-primary" style="margin: 0 auto;"></div>
                   </td>
                 </tr>
@@ -314,19 +461,29 @@
   <script type="module">
     import "./js/app.js";
     import { getAllStudents } from "./js/students.js";
-    import { getWeeklyAttendanceMatrix, getPartName } from "./js/attendance.js";
-    import { getCurrentWeekId, getWeekDetails, getPastWeeks, formatDateArabic } from "./js/utils.js";
+    import { getWeeklyAttendanceMatrix, getDemoAttendance, getPartName } from "./js/attendance.js";
+    import { REPORT_SERVICES } from "./js/reports.js";
+    import { getCurrentWeekId, getWeekDetails, getPastWeeks, formatDateArabic, getIndividualStages, mapLegacyGradeToStage, ALL_DAYS } from "./js/utils.js";
     import { initStudentAutocomplete } from "./js/autocomplete.js";
 
     document.getElementById("arabic-date-text").textContent = formatDateArabic(new Date());
 
     let selectedWeekId = getCurrentWeekId();
+    let selectedStageFilter = "";
+    let weeklyChartType = "bar";
     let weeklyChartInstance = null;
+    let stageRateChartInstance = null;
+    let servicesChartInstance = null;
     let gradeChartInstance = null;
 
-    // Populate Multi-Year Week Dropdown (covers multi-year span)
+    const STAGE_PALETTE = ['#4f46e5', '#f59e0b', '#10b981', '#0ea5e9', '#ec4899', '#8b5cf6', '#14b8a6', '#f97316'];
+
+    // Populate Multi-Year Week Dropdown
     const weekSelect = document.getElementById("dashboard-week-select");
+    const stageFilterSelect = document.getElementById("dashboard-stage-filter");
+    const resetStageBtn = document.getElementById("reset-stage-filter-btn");
     const multiYearWeeks = getPastWeeks(52, 52);
+
     weekSelect.innerHTML = multiYearWeeks.map(w => `
       <option value="${w.weekId}" ${w.weekId === selectedWeekId ? 'selected' : ''}>
         ${w.label}
@@ -335,6 +492,31 @@
 
     weekSelect.addEventListener("change", () => {
       selectedWeekId = weekSelect.value;
+      loadDashboardData();
+    });
+
+    stageFilterSelect.addEventListener("change", () => {
+      selectedStageFilter = stageFilterSelect.value;
+      loadDashboardData();
+    });
+
+    resetStageBtn.addEventListener("click", () => {
+      selectedStageFilter = "";
+      stageFilterSelect.value = "";
+      loadDashboardData();
+    });
+
+    // Weekly chart type toggle (Bar vs Line)
+    document.getElementById("btn-weekly-bar").addEventListener("click", () => {
+      weeklyChartType = "bar";
+      document.getElementById("btn-weekly-bar").classList.add("active");
+      document.getElementById("btn-weekly-line").classList.remove("active");
+      loadDashboardData();
+    });
+    document.getElementById("btn-weekly-line").addEventListener("click", () => {
+      weeklyChartType = "line";
+      document.getElementById("btn-weekly-line").classList.add("active");
+      document.getElementById("btn-weekly-bar").classList.remove("active");
       loadDashboardData();
     });
 
@@ -347,6 +529,58 @@
       }
     });
 
+    async function ensureChartJsReady() {
+      if (typeof window.Chart !== "undefined") return true;
+      for (let i = 0; i < 6; i++) {
+        await new Promise(r => setTimeout(r, 150));
+        if (typeof window.Chart !== "undefined") return true;
+      }
+      // Try secondary CDN dynamically if still missing
+      return await new Promise((resolve) => {
+        const script = document.createElement("script");
+        script.src = "https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js";
+        script.onload = () => resolve(typeof window.Chart !== "undefined");
+        script.onerror = () => resolve(false);
+        document.head.appendChild(script);
+      });
+    }
+
+    function renderFallbackBars(containerId, items, suffix = "") {
+      const wrap = document.getElementById(containerId);
+      if (!wrap) return;
+      const maxVal = Math.max(1, ...items.map(i => i.value));
+      wrap.innerHTML = `
+        <div style="display: flex; flex-direction: column; gap: 0.55rem; padding: 0.25rem 0; overflow-y: auto; max-height: 280px;">
+          ${items.map((item, idx) => {
+            const pct = Math.round((item.value / maxVal) * 100);
+            const color = item.color || STAGE_PALETTE[idx % STAGE_PALETTE.length];
+            return `
+              <div>
+                <div style="display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; margin-bottom: 2px;">
+                  <span>${item.label}</span>
+                  <span style="color: ${color};">${item.value}${suffix}</span>
+                </div>
+                <div style="height: 10px; background: var(--bg-surface-subtle); border-radius: 999px; overflow: hidden;">
+                  <div style="width: ${pct}%; height: 100%; background: ${color}; border-radius: 999px;"></div>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function populateStageDropdown(allStudents) {
+      const stages = getIndividualStages(allStudents);
+      const cur = selectedStageFilter;
+      stageFilterSelect.innerHTML = `<option value="">جميع المراحل</option>` +
+        stages.map(st => `<option value="${st}">${st}</option>`).join("");
+      if ([...stageFilterSelect.options].some(o => o.value === cur)) {
+        stageFilterSelect.value = cur;
+      }
+      return stages;
+    }
+
     async function loadDashboardData() {
       try {
         const weekInfo = getWeekDetails();
@@ -355,192 +589,348 @@
           labelEl.textContent = weekSelect.options[weekSelect.selectedIndex]?.text || weekInfo.label;
         }
 
-        const matrixData = await getWeeklyAttendanceMatrix(selectedWeekId);
-        const students = matrixData?.students || [];
-        const stats = matrixData?.stats || {
-          totalStudents: 0,
-          activeStudents: 0,
-          totalPresentSlots: 0,
-          totalAbsentSlots: 0,
-          overallRate: 0,
-          dayPresentTotals: { saturday: 0, sunday: 0, monday: 0, tuesday: 0, wednesday: 0, thursday: 0, friday: 0 }
-        };
+        const [matrixData, allStudentsRaw] = await Promise.all([
+          getWeeklyAttendanceMatrix(selectedWeekId),
+          getAllStudents()
+        ]);
 
-        document.getElementById("kpi-total-students").textContent = stats.totalStudents;
-        document.getElementById("kpi-active-students").textContent = `${stats.activeStudents} نشط في النظام`;
+        const allMatrixStudents = matrixData?.students || [];
+        const individualStages = populateStageDropdown(allStudentsRaw.length ? allStudentsRaw : allMatrixStudents);
+        const allRecords = getDemoAttendance();
+        const weekRecordsAll = allRecords.filter(r => r.weekId === selectedWeekId);
 
-        document.getElementById("kpi-week-present").textContent = stats.totalPresentSlots;
-        document.getElementById("kpi-week-absent").textContent = stats.totalAbsentSlots;
-        
-        const absentRate = (stats.totalPresentSlots + stats.totalAbsentSlots) > 0 
-          ? Math.round((stats.totalAbsentSlots / (stats.totalPresentSlots + stats.totalAbsentSlots)) * 100) 
-          : 0;
+        resetStageBtn.style.display = selectedStageFilter ? "inline-flex" : "none";
+
+        // Filter students if a specific stage is selected
+        const filteredStudents = selectedStageFilter
+          ? allMatrixStudents.filter(s => mapLegacyGradeToStage(s.stage || s.grade || "") === selectedStageFilter)
+          : allMatrixStudents;
+
+        const filteredStudentIds = new Set(filteredStudents.map(s => s.studentId));
+        const filteredWeekRecords = weekRecordsAll.filter(r => filteredStudentIds.has(r.studentId));
+
+        // Compute KPIs for current stage selection
+        let presentSlots = 0;
+        let absentSlots = 0;
+        const dTotals = { saturday: 0, sunday: 0, monday: 0, tuesday: 0, wednesday: 0, thursday: 0, friday: 0 };
+
+        filteredStudents.forEach(s => {
+          presentSlots += (s.presentPartsCount || 0);
+          absentSlots += (s.absentPartsCount || 0);
+          Object.keys(dTotals).forEach(dKey => {
+            if (s.days?.[dKey]?.status === "present") {
+              dTotals[dKey]++;
+            }
+          });
+        });
+
+        const totalSlots = presentSlots + absentSlots;
+        const overallRate = totalSlots > 0 ? Math.round((presentSlots / totalSlots) * 100) : 0;
+        const absentRate = totalSlots > 0 ? Math.round((absentSlots / totalSlots) * 100) : 0;
+
+        document.getElementById("kpi-students-title").textContent = selectedStageFilter ? `طلاب (${selectedStageFilter})` : "إجمالي الطلاب";
+        document.getElementById("kpi-total-students").textContent = filteredStudents.length;
+        document.getElementById("kpi-active-students").textContent = `${filteredStudents.filter(s => s.status !== 'inactive').length} نشط في النظام`;
+        document.getElementById("kpi-week-present").textContent = presentSlots;
+        document.getElementById("kpi-week-absent").textContent = absentSlots;
         document.getElementById("kpi-absent-rate").textContent = `نسبة الغياب: ${absentRate}%`;
-        document.getElementById("kpi-attendance-rate").textContent = `${stats.overallRate}%`;
+        document.getElementById("kpi-attendance-rate").textContent = `${overallRate}%`;
+        document.getElementById("kpi-rate-subtitle").textContent = selectedStageFilter ? `التزام مرحلة ${selectedStageFilter}` : "معدل التزام الطلاب";
 
         // Update 7-day mini stats
-        const dTotals = stats.dayPresentTotals || {};
-        document.getElementById("day-stat-saturday").textContent = dTotals.saturday || 0;
-        document.getElementById("day-stat-sunday").textContent = dTotals.sunday || 0;
-        document.getElementById("day-stat-monday").textContent = dTotals.monday || 0;
-        document.getElementById("day-stat-tuesday").textContent = dTotals.tuesday || 0;
-        document.getElementById("day-stat-wednesday").textContent = dTotals.wednesday || 0;
-        document.getElementById("day-stat-thursday").textContent = dTotals.thursday || 0;
-        document.getElementById("day-stat-friday").textContent = dTotals.friday || 0;
+        document.getElementById("day-stat-saturday").textContent = dTotals.saturday;
+        document.getElementById("day-stat-sunday").textContent = dTotals.sunday;
+        document.getElementById("day-stat-monday").textContent = dTotals.monday;
+        document.getElementById("day-stat-tuesday").textContent = dTotals.tuesday;
+        document.getElementById("day-stat-wednesday").textContent = dTotals.wednesday;
+        document.getElementById("day-stat-thursday").textContent = dTotals.thursday;
+        document.getElementById("day-stat-friday").textContent = dTotals.friday;
 
-        renderRecentTable(students);
-        renderCharts(students, stats);
+        // Per-Stage Stats (every individual stage separated)
+        const stageStatsList = individualStages.map((stageName, idx) => {
+          const stStudents = allMatrixStudents.filter(s => mapLegacyGradeToStage(s.stage || s.grade || "") === stageName);
+          const totalInStage = stStudents.length;
+          const presentDaysSum = stStudents.reduce((acc, s) => acc + (s.presentDaysCount || 0), 0);
+          const activeInWeek = stStudents.filter(s => (s.presentDaysCount || 0) > 0).length;
+          const avgRate = totalInStage > 0
+            ? Math.round((activeInWeek / totalInStage) * 100)
+            : 0;
+          return {
+            stageName,
+            count: totalInStage,
+            activeInWeek,
+            presentDaysSum,
+            rate: avgRate,
+            color: STAGE_PALETTE[idx % STAGE_PALETTE.length]
+          };
+        }).filter(st => st.count > 0 || !selectedStageFilter);
+
+        renderStageMiniCards(stageStatsList);
+        renderRecentTable(filteredWeekRecords, filteredStudents);
+        await renderCharts(dTotals, stageStatsList, filteredWeekRecords, individualStages, allMatrixStudents);
       } catch (err) {
         console.error("Error loading dashboard data:", err);
         const tbody = document.getElementById("recent-attendance-tbody");
         if (tbody) {
-          tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; padding: 2rem; color: #ef4444;">تعذر تحميل السجلات المباشرة. جارٍ إعادة المحاولة...</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; padding: 2rem; color: #ef4444;">تعذر تحميل السجلات المباشرة. جارٍ إعادة المحاولة...</td></tr>`;
         }
       }
     }
 
-    function renderRecentTable(students) {
-      const tbody = document.getElementById("recent-attendance-tbody");
-      if (!tbody) return;
-      const activeScans = [];
+    function renderStageMiniCards(stageStatsList) {
+      const container = document.getElementById("stage-mini-cards-container");
+      if (!container) return;
 
-      const dayNames = {
-        saturday: "السبت",
-        sunday: "الأحد",
-        monday: "الإثنين",
-        tuesday: "الثلاثاء",
-        wednesday: "الأربعاء",
-        thursday: "الخميس",
-        friday: "الجمعة"
-      };
+      container.innerHTML = stageStatsList.map(st => {
+        const isActive = selectedStageFilter === st.stageName;
+        return `
+          <div class="stage-mini-card ${isActive ? 'active' : ''}" data-stage="${st.stageName}">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.35rem;">
+              <strong style="font-size: 0.9rem; color: var(--text-main);">${st.stageName}</strong>
+              <span class="badge" style="background: ${st.color}18; color: ${st.color}; font-size: 0.72rem; font-weight: 800;">${st.count} طالب</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: baseline; margin-top: 0.4rem; font-size: 0.78rem; color: var(--text-muted);">
+              <span>حضر هذا الأسبوع: <strong style="color: #059669;">${st.activeInWeek}</strong></span>
+              <strong style="color: ${st.color};">${st.rate}%</strong>
+            </div>
+            <div class="stage-mini-progress">
+              <div class="stage-mini-progress-bar" style="width: ${st.rate}%; background: ${st.color};"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
 
-      students.forEach(s => {
-        if (!s || !s.days) return;
-        Object.keys(dayNames).forEach(dKey => {
-          if (s.days[dKey]?.status === "present") {
-            activeScans.push({
-              name: s.name,
-              code: s.studentCode || s.studentId,
-              studentId: s.studentId,
-              grade: s.grade || "عام",
-              day: dayNames[dKey],
-              status: "present"
-            });
-          }
+      container.querySelectorAll(".stage-mini-card").forEach(card => {
+        card.addEventListener("click", () => {
+          const stName = card.dataset.stage;
+          selectedStageFilter = (selectedStageFilter === stName) ? "" : stName;
+          stageFilterSelect.value = selectedStageFilter;
+          loadDashboardData();
         });
       });
+    }
 
-      if (activeScans.length === 0) {
+    function renderRecentTable(weekRecords, filteredStudents) {
+      const tbody = document.getElementById("recent-attendance-tbody");
+      if (!tbody) return;
+
+      const studentById = new Map(filteredStudents.map(s => [s.studentId, s]));
+      const dayNameMap = new Map(ALL_DAYS.map(d => [d.id, d.name]));
+
+      const presentRecords = weekRecords
+        .filter(r => r && r.status === "present" && studentById.has(r.studentId))
+        .sort((a, b) => (b.timestamp || "").localeCompare(a.timestamp || ""));
+
+      if (presentRecords.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="5" style="text-align: center; padding: 2rem; color: var(--text-muted);">
-              لا توجد تسجيلات حضور لهذا الأسبوع بعد.
+            <td colspan="6" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+              لا توجد تسجيلات حضور لهذا الاختيار في هذا الأسبوع بعد.
             </td>
           </tr>
         `;
         return;
       }
 
-      tbody.innerHTML = activeScans.slice(0, 10).map(item => `
-        <tr>
-          <td style="font-weight: 700;">
-            <a href="student.html?id=${item.studentId}" style="color: var(--primary-600);">${item.name}</a>
-          </td>
-          <td><strong style="color: var(--primary-700); font-family: monospace;">${item.code}</strong></td>
-          <td><span class="badge badge-none">${item.grade}</span></td>
-          <td><strong>${item.day}</strong></td>
-          <td>
-            <span class="badge badge-present">✅ حاضر</span>
-          </td>
-        </tr>
-      `).join("");
+      tbody.innerHTML = presentRecords.slice(0, 12).map(rec => {
+        const stu = studentById.get(rec.studentId);
+        const dayLabel = rec.dayName || dayNameMap.get(rec.day) || rec.day || "—";
+        const partLabel = rec.partName || getPartName(rec.day, rec.part) || "";
+        const timeText = rec.timeStr || (rec.timestamp ? new Date(rec.timestamp).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', hour12: true }) : "—");
+        const stageLabel = mapLegacyGradeToStage(stu?.stage || stu?.grade || rec.stage || rec.grade || "");
+
+        return `
+          <tr>
+            <td style="font-weight: 700;">
+              <a href="student.html?id=${rec.studentId}" style="color: var(--primary-600);">${stu?.name || rec.studentName || "طالب"}</a>
+            </td>
+            <td><strong style="color: var(--primary-700); font-family: monospace;">${stu?.studentCode || rec.studentId}</strong></td>
+            <td><span class="badge badge-none">${stageLabel}</span></td>
+            <td><strong>${dayLabel}</strong> <span class="text-xs text-primary">(${partLabel})</span></td>
+            <td class="text-xs text-muted">${timeText}</td>
+            <td><span class="badge badge-present">✅ حاضر</span></td>
+          </tr>
+        `;
+      }).join("");
     }
 
-    async function ensureChartJsReady(retries = 10) {
-      for (let i = 0; i < retries; i++) {
-        if (typeof window.Chart !== "undefined") return true;
-        await new Promise(r => setTimeout(r, 200));
-      }
-      return typeof window.Chart !== "undefined";
-    }
-
-    async function renderCharts(students, currentStats) {
+    async function renderCharts(dTotals, stageStatsList, filteredWeekRecords, individualStages, allMatrixStudents) {
       const isChartReady = await ensureChartJsReady();
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      const textColor = isDark ? "#cbd5e1" : "#334155";
+      const gridColor = isDark ? "rgba(148, 163, 184, 0.15)" : "rgba(15, 23, 42, 0.07)";
 
-      const lineCtx = document.getElementById("weeklyAttendanceChart");
-      const doughnutCtx = document.getElementById("gradeDistributionChart");
-      const dTotals = currentStats?.dayPresentTotals || {};
+      const dayLabels = ['السبت', 'الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
+      const dayValues = [
+        dTotals.saturday, dTotals.sunday, dTotals.monday,
+        dTotals.tuesday, dTotals.wednesday, dTotals.thursday, dTotals.friday
+      ];
 
-      if (isChartReady && lineCtx) {
-        try {
-          if (weeklyChartInstance) weeklyChartInstance.destroy();
+      // Granular Services Counts for Selected Week & Stage
+      const serviceLabels = REPORT_SERVICES.map(s => s.shortName || s.name);
+      const serviceValues = REPORT_SERVICES.map(svc =>
+        filteredWeekRecords.filter(r => r.status === "present" && r.day === svc.day && r.part === svc.part).length
+      );
 
-          weeklyChartInstance = new Chart(lineCtx, {
-            type: 'bar',
-            data: {
-              labels: ['السبت', 'الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'],
-              datasets: [{
-                label: 'عدد الحضور',
-                data: [
-                  dTotals.saturday || 0,
-                  dTotals.sunday || 0,
-                  dTotals.monday || 0,
-                  dTotals.tuesday || 0,
-                  dTotals.wednesday || 0,
-                  dTotals.thursday || 0,
-                  dTotals.friday || 0
-                ],
-                backgroundColor: ['#4f46e5', '#6366f1', '#8b5cf6', '#a855f7', '#ec4899', '#f59e0b', '#10b981'],
-                borderRadius: 6
-              }]
-            },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              plugins: { legend: { display: false } },
-              scales: {
-                y: { beginAtZero: true, ticks: { precision: 0 } }
-              }
-            }
-          });
-        } catch (e) {
-          console.warn("Chart render error:", e);
+      // Students distribution by individual stage
+      const distLabels = [];
+      const distValues = [];
+      const distColors = [];
+      individualStages.forEach((st, idx) => {
+        const count = allMatrixStudents.filter(s => mapLegacyGradeToStage(s.stage || s.grade || "") === st).length;
+        if (count > 0) {
+          distLabels.push(st);
+          distValues.push(count);
+          distColors.push(STAGE_PALETTE[idx % STAGE_PALETTE.length]);
         }
+      });
+
+      if (!isChartReady) {
+        // Guaranteed Visual Fallback if Chart.js CDN is unreachable offline
+        renderFallbackBars("wrap-weekly-chart", dayLabels.map((l, i) => ({ label: l, value: dayValues[i] })));
+        renderFallbackBars("wrap-stage-rate-chart", stageStatsList.map(s => ({ label: s.stageName, value: s.rate, color: s.color })), "%");
+        renderFallbackBars("wrap-services-chart", serviceLabels.map((l, i) => ({ label: l, value: serviceValues[i] })));
+        renderFallbackBars("wrap-grade-chart", distLabels.map((l, i) => ({ label: l, value: distValues[i], color: distColors[i] })), " طالب");
+        return;
       }
 
-      if (isChartReady && doughnutCtx) {
-        try {
-          if (gradeChartInstance) gradeChartInstance.destroy();
-          const gradeCounts = {};
-          students.forEach(s => {
-            if (s && s.grade) {
-              gradeCounts[s.grade] = (gradeCounts[s.grade] || 0) + 1;
-            }
-          });
+      Chart.defaults.font.family = "'Cairo', 'Segoe UI', Tahoma, sans-serif";
+      Chart.defaults.color = textColor;
 
-          const labels = Object.keys(gradeCounts);
-          const data = Object.values(gradeCounts);
-
-          gradeChartInstance = new Chart(doughnutCtx, {
-            type: 'doughnut',
-            data: {
-              labels: labels.length ? labels : ['ثانوي', 'إعدادي', 'جامعيين'],
-              datasets: [{
-                data: data.length ? data : [12, 8, 5],
-                backgroundColor: ['#4f46e5', '#f59e0b', '#10b981', '#0ea5e9', '#ec4899', '#8b5cf6']
-              }]
+      // 1. Weekly Attendance Chart (Bar / Line)
+      const weeklyCtx = document.getElementById("weeklyAttendanceChart");
+      if (weeklyCtx) {
+        if (weeklyChartInstance) weeklyChartInstance.destroy();
+        weeklyChartInstance = new Chart(weeklyCtx, {
+          type: weeklyChartType,
+          data: {
+            labels: dayLabels,
+            datasets: [{
+              label: 'عدد الحاضرين',
+              data: dayValues,
+              backgroundColor: weeklyChartType === "line"
+                ? 'rgba(79, 70, 229, 0.18)'
+                : ['#4f46e5', '#6366f1', '#8b5cf6', '#a855f7', '#ec4899', '#f59e0b', '#10b981'],
+              borderColor: '#4f46e5',
+              borderWidth: weeklyChartType === "line" ? 3 : 0,
+              borderRadius: 8,
+              fill: weeklyChartType === "line",
+              tension: 0.35,
+              pointRadius: 5,
+              pointBackgroundColor: '#fbbf24',
+              pointBorderColor: '#312e81',
+              pointBorderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false }
             },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              plugins: {
-                legend: { position: 'bottom', labels: { boxWidth: 12, font: { family: 'Cairo' } } }
+            scales: {
+              x: { grid: { display: false } },
+              y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: gridColor } }
+            }
+          }
+        });
+      }
+
+      // 2. Stage-by-Stage Attendance Rate Chart
+      const stageRateCtx = document.getElementById("stageAttendanceChart");
+      if (stageRateCtx) {
+        if (stageRateChartInstance) stageRateChartInstance.destroy();
+        stageRateChartInstance = new Chart(stageRateCtx, {
+          type: 'bar',
+          data: {
+            labels: stageStatsList.map(s => s.stageName),
+            datasets: [{
+              label: 'نسبة حضور المرحلة (%)',
+              data: stageStatsList.map(s => s.rate),
+              backgroundColor: stageStatsList.map(s => s.color),
+              borderRadius: 8
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => {
+                    const st = stageStatsList[ctx.dataIndex];
+                    return ` ${ctx.parsed.x}% (${st.activeInWeek} من ${st.count} طالب)`;
+                  }
+                }
+              }
+            },
+            scales: {
+              x: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' }, grid: { color: gridColor } },
+              y: { grid: { display: false } }
+            }
+          }
+        });
+      }
+
+      // 3. Granular Services Breakdown Chart (11 Services)
+      const servicesCtx = document.getElementById("servicesBreakdownChart");
+      if (servicesCtx) {
+        if (servicesChartInstance) servicesChartInstance.destroy();
+        servicesChartInstance = new Chart(servicesCtx, {
+          type: 'bar',
+          data: {
+            labels: serviceLabels,
+            datasets: [{
+              label: 'عدد الحضور المسجل',
+              data: serviceValues,
+              backgroundColor: '#059669',
+              hoverBackgroundColor: '#10b981',
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false }
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: { maxRotation: 40, minRotation: 20, font: { size: 11 } } },
+              y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: gridColor } }
+            }
+          }
+        });
+      }
+
+      // 4. Students Distribution by Stage (Doughnut)
+      const doughnutCtx = document.getElementById("gradeDistributionChart");
+      if (doughnutCtx) {
+        if (gradeChartInstance) gradeChartInstance.destroy();
+        gradeChartInstance = new Chart(doughnutCtx, {
+          type: 'doughnut',
+          data: {
+            labels: distLabels.length ? distLabels : ['لا يوجد طلاب'],
+            datasets: [{
+              data: distValues.length ? distValues : [1],
+              backgroundColor: distColors.length ? distColors : ['#cbd5e1'],
+              borderWidth: 2,
+              borderColor: isDark ? '#111827' : '#ffffff'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '58%',
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: { boxWidth: 12, padding: 12, font: { family: 'Cairo', size: 12 } }
               }
             }
-          });
-        } catch (e) {
-          console.warn("Doughnut render error:", e);
-        }
+          }
+        });
       }
     }
 
